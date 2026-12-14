@@ -1,6 +1,6 @@
 # 异动手记 · 另类数据观察台
 
-**[打开网页](https://yisun1994.github.io/signal-ledger/)** · [最近采集](https://github.com/yisun1994/signal-ledger/actions/workflows/refresh.yml) · [发布记录](https://github.com/yisun1994/signal-ledger/actions/workflows/publish.yml) · [版本快照](https://github.com/yisun1994/signal-ledger/commits/gh-pages/) · [人工研究档案](https://yisun1994.github.io/signal-ledger/archive.html)
+**[打开网页](https://yisun1994.github.io/signal-ledger/)** · [最近采集](https://github.com/yisun1994/signal-ledger/actions/workflows/refresh.yml) · [发布记录](https://github.com/yisun1994/signal-ledger/deployments/github-pages) · [版本快照](https://github.com/yisun1994/signal-ledger/commits/gh-pages/) · [人工研究档案](https://yisun1994.github.io/signal-ledger/archive.html)
 
 每四小时由 GitHub Actions 执行，计划为北京时间每天 00:17 起，每隔 4 小时一次，实际时间受排队影响。页面打开时读取 feed.json，每 15 分钟在前台检查。来源时间、平台发现时间、计划时间独立展示。自选只保存在浏览器，导出 CSV 为已筛选的全部页。
 
