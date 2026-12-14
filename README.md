@@ -1,8 +1,27 @@
-# 异动手记 · A 股信息差研究
+# 异动手记 · 另类数据观察台
 
-[打开在线研究榜](https://yisun1994.github.io/signal-ledger/) · [网页文件](index.html) · [筛选数据](signals.json) · [浙江候选人原始索引](zhejiang.csv)
+**[打开网页](https://yisun1994.github.io/signal-ledger/)** · [最近采集](https://github.com/yisun1994/signal-ledger/actions/workflows/refresh.yml) · [发布记录](https://github.com/yisun1994/signal-ledger/actions/workflows/publish.yml) · [版本快照](https://github.com/yisun1994/signal-ledger/commits/gh-pages/) · [人工研究档案](https://yisun1994.github.io/signal-ledger/archive.html)
 
-2026-12-14 研究快照。下载 index.html 后可直接离线打开。按核查优先级排序，支持筛选、搜索、查看原始证据及导出 CSV。无自动更新，无交易建议。 
+每四小时由 GitHub Actions 执行，计划为北京时间每天 00:17 起，每隔 4 小时一次，实际时间受排队影响。页面打开时读取 feed.json，每 15 分钟在前台检查。来源时间、平台发现时间、计划时间独立展示。自选只保存在浏览器，导出 CSV 为已筛选的全部页。
+
+### 数据与限制
+- 浙江公共资源交易平台工程候选栏目最近 64 项，全名匹配年度营收表和企业基本信息表交集。另有宁波市政集团的年报别名映射。排除被否决区域，报价为联合体时不将全部金额归给成员。未匹配不等于没有业务。平台可能拒绝云端访问，在本地使用 Node 24 运行 node collect.mjs --tenders-only 生成仅包含公开企业线索的 zhejiang-latest.json，提交 main 后触发刷新。24 小时内可用的本地快照优先，过期尝试云端，失败则显示上次成功时间。个人投标信息不入库。
+- 东方财富 A 股公告索引 f_node=5 最近 600 条，按标题、企业代码和行业过滤。仅初筛，分类可能误判。风险类不代表利好。同一家公司的多条项目没有自动相加。
+- 上市及上柜月营收 API，剔除部分低基数，用同比、环比及相对年初至上月增速筛选各 35 条。收入口径为千新台币。备注来自公司，接口会滚动，报告期首日仅用于排序。首年一月无前期基准时不计算偏离。
+- 按项目与公司、公告 ID、市场与月份与代码分别去重。按来源有保留上限，超过采集窗口可能漏报。历史文件保留在 gh-pages 分支版本库。计分细则见网页，分数不等同预期收益。
+- 单源失败时保留旧数据，全源失败停止发布。上一次成功快照超过 8 小时网页会标记延迟。公司表按月和财年切换时尝试刷新。上游接口可能改变。任务运行依赖 GitHub Actions、Pages 和公开数据服务可用。
+
+### 维护
+
+使用 Node 24，无 npm 依赖。运行 node collect.mjs 和 node verify.mjs，再把 index.html 和 archive.html 放入 public 目录，使用静态 HTTP 服务预览。请勿直接以 file 协议加载动态站。main 存放程序，gh-pages 保存已发布数据和网页。更新 main 页面或采集器会启动刷新，也可手动运行 Signal refresh。公开仓库若长期无活动，GitHub 可能暂停定时任务。
+
+---
+
+## 首版研究档案
+
+[打开在线研究榜](https://yisun1994.github.io/signal-ledger/) · [独立离线版](archive.html) · [筛选数据](signals.json) · [浙江候选人原始索引](zhejiang.csv)
+
+2026-12-14 研究快照。下载 archive.html 后可直接离线打开。按核查优先级排序，支持筛选、搜索、查看原始证据及导出 CSV。无自动更新，无交易建议。 
 
 ## 为什么先看宁波建工
 [一江山大道项目公示](https://ggzy.zj.gov.cn/jyxxgk/002001/002001004/20261214/03c23704-c4d4-41db-a03a-da684cefe483.html) 中的第一候选人使用子公司名称。以 [2025 年报](https://pdf.dfcfw.com/pdf/H2_AN202604201821337932_1.pdf) 核对后，报价占合并营收约 1.66%。公示截至 12 月 17 日，仍待定标，不能计为在手订单。
@@ -14,6 +33,3 @@
 - signals.json 各项 pts 依次为发现难度、证据质量、相对规模和兑现阶段。总分为四项之和，具体规则见网页。amount 为所标口径人民币元，0 表示无法归属，非零值不等于确认收入。阶段和证据评分为主观判断。
 - 本页未估算合理股价，未核实市场一致预期，未做历史收益回测。公示时间差只反映指定来源，不能代替市场反应时间。
 
-## 发布
-
-网站从 gh-pages 分支根目录发布。更新研究时同步两个分支的 index.html 和数据文件。

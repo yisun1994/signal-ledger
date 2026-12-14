@@ -3,7 +3,8 @@ import {gzipSync,gunzipSync} from 'node:zlib'
 import {directory} from './directory.mjs'
 const now=new Date(),stamp=new Date(+now+28800000).toISOString().slice(0,16).replace('T',' '),today=stamp.slice(0,10)
 const read=(f,d)=>existsSync(f)?JSON.parse(readFileSync(f,'utf8').replace(/^\uFEFF/,'')):d
-const path='public/feed.json', old=read(path,{rows:[],sources:{},history:[]})
+const local=process.argv.includes('--tenders-only')
+const path=local?'local-state.json':'public/feed.json', old=read(path,{rows:[],sources:{},history:[]})
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
 const sources={},events=new Map(old.rows.map(x=>[x.id,x]))
 const clean=s=>String(s??'').replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().slice(0,200)
@@ -43,7 +44,7 @@ async function source(id,fn){
  console.log(id,JSON.stringify(r))
  }catch(e){
  console.warn(id,e.message.slice(0,130))
- sources[id]={...old.sources[id],ok:false,error:(/HTTP \d+/.exec(e.message)||[])[0]||'连接或格式异常'}
+ sources[id]={...old.sources[id],local:false,ok:false,error:(/HTTP \d+/.exec(e.message)||[])[0]||'连接或格式异常'}
  }
 }
 const tenderBase='https://ggzy.zj.gov.cn'
@@ -117,7 +118,7 @@ async function notices(src){
 }
 async function monthly(src){
  const url=src==='tw'?'https://openapi.twse.com.tw/v1/opendata/t187ap05_L':'https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O'
- const list=src==='tw'&&process.env.TW_SNAPSHOT?read(process.env.TW_SNAPSHOT):await load(url)
+ const list=await load(url)
  if(!Array.isArray(list)||list.length<100)throw Error('incomplete')
  const basket=[];let latest='',scanned=0
  for(let a of list){
@@ -141,16 +142,33 @@ async function monthly(src){
  top.forEach(v=>add(src,v))
  return {scanned,latest,hits:top.length}
 }
-await Promise.all([source('zj',tender),source('cn',notices),source('tw',monthly),source('otc',monthly)])
+if(local){
+ await source('zj',tender)
+ if(!sources.zj.ok||sources.zj.failed)throw Error('Incomplete local sweep')
+}else{
+ const mirror=read('zhejiang-latest.json',null)
+ if(mirror?.source?.ok&&mirror.source.at>=(old.sources.zj?.at||'')&&Date.parse(stamp.replace(' ','T')+'+08:00')-Date.parse(mirror.source.at.replace(' ','T')+'+08:00')<=24*3600000){
+  for(const x of mirror.rows){
+   if(!x.id.startsWith('zj-')||!x.url.startsWith(tenderBase+'/jyxxgk/')||!firms.map[x.code])throw Error('invalid supplemental row')
+   add('zj',x)
+  }
+  sources.zj={...mirror.source,local:true}
+ }else await source('zj',tender)
+ await Promise.all([source('cn',notices),source('tw',monthly),source('otc',monthly)])
+}
 const rank=v=>v.src==='zj'&&v.end&&v.end<today?v.score-25:v.score
 let rows=[]
 for(let [k,cap] of [['zj',220],['cn',240],['tw',105],['otc',105]]){
  rows.push(...[...events.values()].filter(r=>r.src===k&&days(today,r.date)<(k==='zj'?90:k==='cn'?45:150)).sort((a,b)=>b.date.localeCompare(a.date)||rank(b)-rank(a)).slice(0,cap))
 }
-if(!rows.length||!Object.values(sources).some(s=>s.ok))throw Error('No usable feed. Keeping last good release.')
+if((!local&&!rows.length)||!Object.values(sources).some(s=>s.ok))throw Error('No usable feed. Keeping last good release.')
 const history=(old.history||[]).filter(x=>x.day!==today).slice(-59)
 history.push({day:today,total:rows.length,ok:Object.values(sources).filter(v=>v.ok).length,new:rows.filter(v=>v.first.startsWith(today)).length})
 const out={schema:1,at:stamp,year:firms.year,companies:Object.keys(firms.map).length,sources,history,rows,checked:old.checked}
 mkdirSync('public',{recursive:true})
 writeFileSync(path,JSON.stringify(out))
+if(local){
+ const mirror={source:sources.zj,rows:rows.filter(r=>r.src==='zj')}
+ writeFileSync('zhejiang-latest.json',JSON.stringify(mirror))
+}
 console.log(stamp,rows.length,history.at(-1))
