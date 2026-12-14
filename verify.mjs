@@ -19,3 +19,23 @@ for(let x of f.rows){
  if(x.src==='tw'||x.src==='otc')assert.ok(Math.abs(x.yoy-(x.sales/x.prior-1)*100)<0.051)
 }
 console.log('Verified',f.rows.length,'unique signals at',f.at)
+import {assign,patch,result,read} from './market.mjs'
+import {classify} from './rules.mjs'
+new Function(readFileSync('research.html','utf8').split('<script>')[1].split('</script>')[0])
+const test={when:'2026-01-02 09:30'}
+assign(test,{'2026-01-02':95,'2026-01-05':100,'2026-01-06':102})
+assert.equal(test.days[0],'2026-01-05')
+patch(test,{'2026-01-05':10})
+assert.equal(result(test,1),null)
+patch(test,{'2026-01-06':11})
+assert.ok(Math.abs(result(test,1).excess-8)<1e-9)
+assert.equal(result(test,4),null)
+const t=read('public/tracking.json'),h=read('replay-scored.json'),eco=read('public/projects.json')
+assert.ok(f.rows.every(a=>t.rows.some(b=>b.id===a.id)))
+assert.equal(new Set(h.rows.map(x=>x.code+x.when.slice(0,10))).size,h.rows.length)
+for(const r of [...t.rows,...h.rows]){
+ if(r.days)assert.ok(r.days[0]>r.when.slice(0,10))
+ for(let i=1;i<=4;i++)assert.deepEqual(result(r,i),r.returns[i-1])
+}
+assert.ok(eco.rows.every(r=>r.url.startsWith('https://www.mee.gov.cn/ywdt/gsgg/gongshi/')))
+console.log('Verified',t.rows.length,'forward,',h.rows.length,'replayed,',eco.rows.length,'EIA')
