@@ -46,7 +46,7 @@ function stocks(){
   if(x)labels.forEach((name,i)=>exportRows.push([g[k].ticker,x.end,name+' · 自 '+x.start,x.now[i],x.prior[i],null]))
  }
  const c=r.cash
- const cashCard=c?card('<div class="between"><h2>'+r.ticker+' · 备货占用了多少现金？</h2>'+link(filing(r,a.accn),'现金流量表')+'</div><p>财年累计 '+c.start+' 至 '+c.end+'，单位为亿美元。正值增加经营现金流，负值减少经营现金流。</p>'+
+ const cashCard=c?card('<div class="between"><h2>'+r.ticker+' · 备货占用了多少现金？</h2>'+link(filing(r,a.accn),'现金流量表')+'</div><p>'+(c.sourceAt?'同份申报文件快照 '+esc(c.sourceAt)+' · ':'')+'财年累计 '+c.start+' 至 '+c.end+'，单位为亿美元。正值增加经营现金流，负值减少经营现金流。</p>'+
  table(['现金流项目','本期累计','上年同期'],labels.map((name,i)=>'<tr><td>'+name+'</td><td>'+bn(c.now[i])+'</td><td>'+bn(c.prior[i])+'</td></tr>'))+
  '<p class="small">横线表示缺少同口径的单独披露。表中仅列部分变动项，不能直接加总为经营现金流。'+(c.now[3]!=null?'递延收入增加可能来自预收款，也可能涉及服务合同，无法与库存逐笔对应。':'')+'</p>'):''
  return hero(r.ticker+' · 库存增速与销售能否匹配？','报告期末 '+a.end+'　·　期末库存对比单季收入，各自与上年同期比较。',[kpi('总库存同比',p(yoy(a))),kpi('单季营收同比',p(yoy(b))),kpi('库存增速减营收增速',delta==null?'基数不足':(delta>0?'+':'')+delta.toFixed(1)+' 个百分点')])+
