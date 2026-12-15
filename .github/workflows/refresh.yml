@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['zhejiang-latest.json','*.mjs','us.html','research.html','replay-scored.json','index.html','archive.html','*.css','*.js','.github/workflows/refresh.yml']
+    paths: ['zhejiang-latest.json','*.mjs','compute.html','us.html','research.html','replay-scored.json','index.html','archive.html','*.css','*.js','.github/workflows/refresh.yml']
 concurrency:
   group: signal-release
   cancel-in-progress: false
@@ -35,7 +35,8 @@ jobs:
           node projects.mjs
           node track.mjs
           node us.mjs
-          cp us.html research.html replay-scored.json index.html README.md firms.json.gz public/
+          node compute.mjs
+          cp compute.html us.html research.html replay-scored.json index.html README.md firms.json.gz public/
           if test -f archive.html; then cp archive.html public/; fi
           if test -f verify.mjs; then node verify.mjs; fi
           node -e "for (const [id,v] of Object.entries(require('./public/feed.json').sources)) if(!v.ok || v.failed) console.log('::warning::'+id+' failed or partially available')"
@@ -45,7 +46,7 @@ jobs:
           touch .nojekyll
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add us.html us.json research.html tracking.json projects.json replay-scored.json .nojekyll README.md feed.json index.html firms.json.gz
+          git add compute.html compute.json us.html us.json research.html tracking.json projects.json replay-scored.json .nojekyll README.md feed.json index.html firms.json.gz
           if test -f archive.html; then git add archive.html; fi
           git diff --cached --quiet || git commit -m "Update public signal snapshot $(date -u +'%F %R UTC')"
           git push origin HEAD:gh-pages

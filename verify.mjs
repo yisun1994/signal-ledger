@@ -52,3 +52,14 @@ for (const [k,v] of Object.entries(us.groups)){
  }
 }
 console.log('US snapshot checked',us.at)
+new Function(readFileSync('compute.html','utf8').split('<script>')[1].split('</script>')[0])
+const cg=read('public/compute.json').groups
+for(const [key,v] of Object.entries(cg)){
+ if(!v.at)continue
+ if(v.posts)assert.ok(v.physical<=v.total&&v.posts.length===v.physical)
+ if(v.prices)assert.ok(Object.values(v.prices).every(n=>n>0&&n<1000))
+ if(v.ticker&&v.rows)assert.ok(v.rows.every(q=>q.val>0&&q.end<=q.filed))
+ if(key==='akgpu')assert.ok(v.rows.every(r=>r.used>=0&&r.used<=r.qty))
+ if(key==='build')assert.ok(v.stats.every(r=>r.known<=r.count&&r.issued<=r.count))
+}
+console.log('Compute research verified')
