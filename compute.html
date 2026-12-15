@@ -25,7 +25,7 @@ const cell=n=>'<td class="'+(n==null?'':n>=0?'up':'down')+'">'+p(n)+'</td>'
 const plot=rows=>{const max=Math.max(1,...rows.map(r=>Math.abs(r[1]||0)));return rows.map(([k,n])=>'<div class="plot"><span>'+k+'</span><div class="track"><i class="'+(n<0?'loss':'')+'" style="'+(n<0?'right':'left')+':50%;width:'+Math.abs(n||0)*50/max+'%"></i></div><b>'+p(n)+'</b></div>').join('')}
 const status=v=>v?.at?'上次成功 '+esc(v.at)+(v.failed?' <span class="badge">本轮失败，沿用旧值</span>':''):'没有有效记录'
 
-let db,g,mode,exportRows=[],chosen='proc',buyer='msft'
+let db,g,mode,exportRows=[],chosen='vertiv',buyer='msft'
 const bn=v=>Number.isFinite(v)?(v/1e8).toFixed(2):'—',yoy=x=>x?pct(x.val,x.year):null
 const link=(url,label)=>/^https:\/\//.test(url)?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>':''
 const stamp=x=>'<small>'+(x.failed?'沿用旧值 · ':'')+esc(x.at||'暂无')+'</small>'
@@ -36,14 +36,24 @@ function stocks(){
  const keys=['proc','vertiv','eaton'].filter(k=>g[k]?.inventory&&g[k]?.revenue)
  if(!keys.length)return '暂无可比报表。'
  if(!keys.includes(chosen))chosen=keys[0]
- const r=g[chosen],a=r.inventory,b=r.revenue,delta=yoy(a)-yoy(b)
+ const r=g[chosen],a=r.inventory,b=r.revenue,delta=yoy(a)==null||yoy(b)==null?null:yoy(a)-yoy(b)
  const names=['原材料','在制品','产成品']
  exportRows=[['股票','报告日','指标','期末或本季美元','上年同期美元','变化%'],...keys.flatMap(k=>[g[k].revenue,g[k].inventory,...g[k].parts].map((x,i)=>[g[k].ticker,x?.end,['单季收入','库存',...names][i],x?.val,x?.year,yoy(x)]))]
- return hero(r.ticker+' · 库存增速与销售能否匹配？','报告期末 '+a.end+'　·　期末库存对比单季收入，各自与上年同期比较。',[kpi('总库存同比',p(yoy(a))),kpi('单季营收同比',p(yoy(b))),kpi('库存增速减营收增速',(delta>0?'+':'')+delta.toFixed(1)+' 个百分点')])+
+ const labels=['存货变动','应收账款变动','应付账款变动','合同负债变动（递延收入）','经营现金流净额']
+ exportRows[0][3]='本期美元（现金流为财年累计）'
+ for(const k of keys){
+  const x=g[k].cash
+  if(x)labels.forEach((name,i)=>exportRows.push([g[k].ticker,x.end,name+' · 自 '+x.start,x.now[i],x.prior[i],null]))
+ }
+ const c=r.cash
+ const cashCard=c?card('<div class="between"><h2>'+r.ticker+' · 备货占用了多少现金？</h2>'+link(filing(r,a.accn),'现金流量表')+'</div><p>财年累计 '+c.start+' 至 '+c.end+'，单位为亿美元。正值增加经营现金流，负值减少经营现金流。</p>'+
+ table(['现金流项目','本期累计','上年同期'],labels.map((name,i)=>'<tr><td>'+name+'</td><td>'+bn(c.now[i])+'</td><td>'+bn(c.prior[i])+'</td></tr>'))+
+ '<p class="small">横线表示缺少同口径的单独披露。表中仅列部分变动项，不能直接加总为经营现金流。'+(c.now[3]!=null?'递延收入增加可能来自预收款，也可能涉及服务合同，无法与库存逐笔对应。':'')+'</p>'):''
+ return hero(r.ticker+' · 库存增速与销售能否匹配？','报告期末 '+a.end+'　·　期末库存对比单季收入，各自与上年同期比较。',[kpi('总库存同比',p(yoy(a))),kpi('单季营收同比',p(yoy(b))),kpi('库存增速减营收增速',delta==null?'基数不足':(delta>0?'+':'')+delta.toFixed(1)+' 个百分点')])+
  card('<h2>设备商对照</h2><p>选择股票查看库存构成。金额单位为亿美元。</p>'+table(['公司','报告期末','库存','库存同比','营收同比','产成品同比','申报文件'],keys.map(k=>{let x=g[k];return '<tr><td>'+btn(k,x.ticker,chosen)+'</td><td>'+x.inventory.end+'</td><td>'+bn(x.inventory.val)+'</td>'+cell(yoy(x.inventory))+cell(yoy(x.revenue))+cell(yoy(x.parts[2]))+'<td>'+link(filing(x,x.inventory.accn),'SEC')+'</td></tr>'}))+
  '<div class="note">原材料增长可以来自提前锁货，产成品增长可能反映交付或验收变慢。若产成品连续快于销售，再查应收款、毛利率和经营现金流。并购也会改变库存口径。</div>')+
  card('<div class="between"><h2>'+r.ticker+' · 哪个环节在增加库存？</h2>'+stamp(r)+'</div>'+plot(names.map((n,i)=>[n,yoy(r.parts[i])]))+table(['类别','本期 · 亿美元','去年同期','同比'],r.parts.map((v,i)=>'<tr><td>'+names[i]+'</td><td>'+bn(v?.val)+'</td><td>'+bn(v?.year)+'</td>'+cell(yoy(v))+'</tr>')))+
- '<div class="two">'+['etn','vrt'].map(k=>{let x=g[k],v=x.metrics;if(!v)return card('暂无数据');return card('<h3>'+k.toUpperCase()+' · '+x.filed+'</h3><p>'+(k==='etn'?'电气业务在手订单同比 '+p(v.backlog)+'，滚动十二个月订单销售比 '+v.ratio+'。覆盖多种电气终端市场。':'销售额同比 '+p(v.growth)+'，其中有机增长 '+p(v.organic)+'。核对并购及交付的贡献。')+'</p>'+link(x.url,'业绩公告')+'　'+stamp(x))}).join('')+'</div>'
+ cashCard+'<div class="two">'+['etn','vrt'].map(k=>{let x=g[k],v=x.metrics;if(!v)return card('暂无数据');return card('<h3>'+k.toUpperCase()+' · '+x.filed+'</h3><p>'+(k==='etn'?'电气业务在手订单同比 '+p(v.backlog)+'，滚动十二个月订单销售比 '+v.ratio+'。覆盖多种电气终端市场。':'销售额同比 '+p(v.growth)+'，其中有机增长 '+p(v.organic)+'。核对并购及交付的贡献。')+'</p>'+link(x.url,'业绩公告')+'　'+stamp(x))}).join('')+'</div>'
 }
 function capex(){
  const keys=['msft','goog','amzn','meta','crwv','oracle'].filter(k=>g[k]?.rows?.length)
