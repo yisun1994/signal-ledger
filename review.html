@@ -1,0 +1,524 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>策略验证 · 异动手记</title>
+<style>/* Shared reading layout. The publisher embeds this sheet in each standalone page. */
+body{
+ --ink:#142f36;--navy:var(--ink);--blue:#006c65;--teal:#00766a;--sub:#50656c;--mute:var(--sub);--muted:var(--sub);
+ --line:#dae4e3;--edge:var(--line);--border:var(--line);--paper:#fff;--wash:#e6f5f0;--deep:#102f36;
+ --mono:"Segoe UI",Arial,"Microsoft YaHei",sans-serif;
+ font:16px/1.68 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+ font-variant-numeric:tabular-nums;background:#f4f7f7;color:var(--ink);margin:0
+}
+body main,header .mast,body>footer{width:min(1220px,93%);max-width:none;margin:auto;padding-inline:0}
+header{background:var(--deep)}
+header .mast{min-height:68px;height:auto;display:flex;align-items:center;gap:44px;flex-wrap:nowrap}
+.mast .brand,.mast .sections,.mast aside{display:flex;align-items:center;width:auto;margin:0;gap:10px}
+.mast .brand{color:white;font-size:21px;font-weight:700;letter-spacing:1px;white-space:nowrap}
+header .mast a,header .mast button{margin:0;padding:0;border:none;background:none;border-radius:0;text-decoration:none}
+.mast .sections{gap:30px;min-height:0;align-self:stretch}
+.mast .sections a{display:flex;align-items:center;height:100%;color:#c6dbda;font-size:16px;font-weight:500;white-space:nowrap}
+.mast .sections [aria-current],.mast .sections a:hover{color:white;box-shadow:inset 0 -3px #64ddbf}
+.mast aside{margin-left:auto;gap:22px}
+.mast aside button,.mast aside a{color:#d6e8e6;font-size:14px}
+.mast aside :is(button,a):hover{text-decoration:underline}
+body h1{font-size:30px;letter-spacing:0;line-height:1.4;margin:28px 0 6px}
+body h2{font-size:20px;line-height:1.5;letter-spacing:0}
+body h3{font-size:17px}
+a,summary{color:var(--blue);text-underline-offset:4px}
+button,input,select{border-radius:8px;border-color:#c7d4d4;font-family:inherit;font-size:15px;line-height:1.5;padding:9px 14px}
+button:hover,select:hover,input:hover{border-color:var(--blue)}
+:focus-visible,button:focus-visible,input:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #cf8315;outline-offset:2px}
+body button.on,body nav button.on,body .starred,body #csv{background:var(--blue);color:white;border-color:var(--blue)}
+body #csv:hover{background:#00554f}
+#csv{white-space:nowrap}
+.small,body small,body footer,body .hint,.status,.notice{font-size:14px;line-height:1.65}
+body footer{padding-block:24px 38px;overflow-wrap:anywhere}
+footer a{display:inline-block;margin-top:10px}
+body :is(.card,.hero,.box,.panel,.cards,dialog,.waiting){box-shadow:0 2px 4px #142f3604;border-radius:12px;border:1px solid var(--line)}
+body .card,body .box{padding:22px 24px;margin:18px 0}
+body .box{overflow:visible}
+body .scroll{margin-top:12px}
+body table{font-size:15px;font-variant-numeric:tabular-nums}
+body td,body th{padding:13px 12px;border-color:var(--line);line-height:1.55}
+body th{color:#405b62;background:#f0f5f4;font-size:14px;font-weight:600}
+body tbody tr:hover{background:#f5faf9}
+body td.wrap{font-size:15px;min-width:165px}
+td button{font-weight:600}
+.fields tr:has(button.on){background:#f0faf6}
+.fields :is(.positive,.up){color:#007463;font-weight:600}
+.fields :is(.negative,.down){color:#a8431c;font-weight:600}
+.fields td small{font-size:13px}
+.fields td a{font-weight:500}
+@media(min-width:821px){
+ .fields :where(td,th):not(:first-child){text-align:right}
+ .fields td.wrap,.fields td.long,.fields td.event{white-space:normal;text-align:left}
+ .fields:has(.wrap) th:has(+th:last-child):nth-child(2),.fields:has(.wrap) th:last-child:nth-child(4){text-align:left}
+}
+body .note,body .audit{border-color:#389c8d;background:#edf7f4;color:#304f53;font-size:15px;line-height:1.8}
+body .status{color:var(--sub)}
+.status details,.status summary{margin:0}
+.status summary{color:#924814}
+.status summary::marker{color:#bb6821}
+body .plot b,body .tail,body .row small,body .tail time{font-family:var(--mono);font-variant-numeric:tabular-nums}
+body .track,body .axis{height:12px;border-radius:3px;background:linear-gradient(90deg,#eff3f3 49.8%,#a4b6b9 49.8% 50.2%,#eff3f3 50.2%)}
+body .track i,body .axis i{background:#0b8b7a;border-radius:2px}
+body .track i.loss,body .axis i.down{background:#c0653e}
+dialog{overflow-wrap:anywhere}
+dialog .line{margin-bottom:14px}
+/* Secondary navigation */
+.titlebar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:27px 0 15px}
+.titlebar h1{margin:0}
+.titlebar nav,main>nav,.actions{margin:0;gap:4px;padding:4px;background:#e3ebea;border-radius:10px;flex-wrap:nowrap}
+main>nav{margin:19px 0 14px}
+.titlebar nav button,main>nav button,.actions button{background:none;box-shadow:none;border:0;color:#415961;padding:9px 18px;text-align:center;white-space:nowrap;font-weight:600;font-size:16px}
+.titlebar nav button.on,main>nav button.on,.actions button.on{background:white;box-shadow:0 1px 4px #12353720;color:#00695e}
+.titlebar nav button:hover,main>nav button:hover,.actions button:hover{background:#fff}
+.actions{gap:3px;padding:3px}
+.actions button{font-size:14px;padding:5px 12px}
+.actions span{font-size:14px;padding:0 10px;color:#405b62}
+.headnote{align-items:center;gap:12px;margin:0 0 16px}
+.headnote p{font-size:15px;margin:0}
+.waiting{display:flex;gap:30px;align-items:center;background:white;padding:20px 24px}
+.waiting div{min-width:180px;padding-right:32px;border-right:1px solid var(--edge)}
+.waiting strong{font:700 32px/1.25 var(--mono);color:var(--blue)}
+.waiting span{display:block;color:var(--sub);font-size:14px}
+.waiting p{margin:0;font-size:15px}
+.waiting button{margin-left:auto;color:var(--blue);background:var(--wash);border:0;font-weight:600}
+#summary details{padding:10px 0 0;font-size:15px}
+#summary details p{max-width:78ch;line-height:1.85}
+#summary .caveat{color:#755124;font-size:14px;margin:12px 0 0}
+.cards{gap:0;background:white;overflow:hidden}
+.cards>div{border:0;border-left:1px solid var(--edge);border-radius:0;box-shadow:none;padding:17px 22px}
+.cards>div:first-child{background:var(--deep);border:0}
+.cards>div:first-child small{color:#d3e7e3}
+.cards b{font:650 28px/1.5 var(--mono)}
+.cards>div:nth-child(2) b{color:var(--ink)}
+.tools{gap:10px;margin:22px 0 15px}
+.tools input,.ctrl input{min-width:0;font-size:16px}
+.tools input{order:-1;max-width:380px}
+.tools #csv{margin-left:auto}
+.box h2{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 14px;margin-bottom:16px}
+.box h2 small{font-weight:400}
+.compare{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr);gap:18px}
+.compare .box{margin:4px 0 0;min-width:0}
+.compare .chart{grid-template-columns:84px 1fr 62px;margin:20px 0;font-size:15px}
+.compare td,.compare th{padding:10px 7px}
+.compare button.links{white-space:normal}
+.links[data-row],.links[data-kind]{font-size:16px;color:var(--blue);font-weight:600}
+.links[data-row] small{display:block;font-size:14px;font-weight:400;text-align:left}
+.links[data-row]:hover,.links[data-kind]:hover{text-decoration:underline}
+.records .line{margin-top:18px}
+.records td.event{white-space:normal;overflow-wrap:anywhere}
+@media(min-width:961px){.records td.event{width:45%}}
+.jump{display:none}
+.records{scroll-margin-top:12px}
+.summaryDate{display:inline-block}
+.headnote p{display:flex;gap:4px 18px;flex-wrap:wrap}
+.legendText{color:var(--sub);font-size:14px;line-height:1.7;margin:12px 0 0}
+.chart.current span,.chart.current b{font-weight:700}
+.compare .chart.current .axis{box-shadow:0 0 0 2px #ccdedb}
+#detail .title{font-size:20px}
+dialog .line{position:sticky;top:0;background:#fff;z-index:2}
+.records .tag,.records .phase{display:inline-block;background:#eef3f4;color:#405a62;border-radius:5px;padding:3px 8px;font-size:14px}
+.records .phase{color:#8b5315;background:#fff4df}
+.awaiting .fields :is(td,th):nth-child(-n+3),.projects .fields :is(td,th):nth-child(-n+4),.performance .fields :is(td,th):nth-child(2){text-align:left}
+.projects .long{font-size:15px;line-height:1.7;overflow-wrap:anywhere}
+.fields .long small{font-size:14px}
+.detail .fields{font-size:14px}
+/* Company views */
+main>.between:has(#status){gap:10px}
+main>.between .status{flex:1}
+main>h1+p{font-size:16px}
+body .hero,.page-index article .intro{background:var(--deep);color:white;border:0}
+.hero{padding:23px 28px;margin-top:14px}
+.hero h2{font-size:22px}
+.hero p,.hero small,.page-index .intro small,.page-index .intro p{color:#d2e5e4}
+.hero p{font-size:15px;margin:6px 0 18px}
+.hero b{font:650 28px/1.35 var(--mono);margin:5px 0 0}
+.hero .tray{border-color:#396067;padding-top:18px;gap:20px}
+.hero .tray>div{min-width:0;overflow-wrap:anywhere}
+.hero .tray>div+div{padding-left:22px;border-left:1px solid #396067}
+.hero a{color:#a5e9dc}
+body .capbars i{background:#007b71}
+body .capbars i:first-child{background:#9bc9c1}
+body .legend span:before{background:#007b71}
+body .legend span+span:before{background:#9bc9c1}
+body .plot{margin:20px 0}
+body .two{margin:18px 0}
+body .two .card{margin:0}
+body .card>p{line-height:1.78}
+body .card details{overflow-wrap:anywhere}
+body .card details a{line-height:2}
+body .mini .rail i{background:#007c70}
+/* Observation desk */
+.meta{margin:26px 0 20px}
+.meta h1{margin:0 0 4px}
+.meta p,.meta button{font-size:15px}
+#metrics button:hover,#metrics button.on,.row.sel{background:var(--wash);color:#005b53;box-shadow:inset 0 -3px var(--blue)}
+#metrics button{font-size:16px;padding:16px 20px}
+#metrics b{font-size:27px}
+#metrics small{font-size:14px}
+body .ctrl :is(button,select){font-size:15px}
+.ctrl input{width:260px}
+.ctrl{margin:20px 0 16px;gap:12px}
+body .head{padding:13px 18px;background:#f9fbfb;font-size:14px}
+.row.sel{box-shadow:inset 4px 0 var(--blue)}
+.row:hover,.related:hover{background:#edf7f5}
+.row{padding:16px;grid-template-columns:42px 1fr auto}
+.row b{font-size:17px}
+.row p{font-size:15px;color:#445e66;margin-top:4px}
+.row .badge{font-family:inherit;font-size:13px;background:#edf1f4;color:#425b64}
+.row .badge.up{background:#d2f1e7;color:#016a59}
+.row .badge.warn{background:#fff1dc;color:#94451b}
+.num{font-size:21px}
+.meter{background:#d1e4e1}
+.meter i{background:#0a8b7b}
+.tail{font-size:16px}
+.tail time{font-size:13px}
+body .copy p{color:#365158;line-height:1.85}
+.copy a,.copy .related,.copy .links button{font-size:15px}
+.copy h3{margin-bottom:7px}
+.copy section{margin-bottom:20px}
+.page-index .intro button{font-size:14px}
+.spec b{overflow-wrap:anywhere}
+body .row .mid{overflow-wrap:anywhere}
+body .row .tail{overflow-wrap:anywhere}
+@media(max-width:1100px){
+ .compare{display:block}
+ .compare .box{margin:15px 0}
+ header .mast{gap:28px}
+ .mast .sections{gap:20px}
+ .mast aside{gap:14px}
+ #metrics button{padding:12px}
+ .ctrl input{width:200px}
+ .row{gap:9px;padding:12px;grid-template-columns:32px 1fr auto}
+ .spec b{font-size:18px}
+}
+@media(max-width:960px){
+ .page-index .mast{flex-wrap:wrap;gap:0 18px}
+ .mast aside{margin-left:auto;gap:16px}
+ .page-index .mast .sections{order:3;width:100%;height:46px}
+ .mast .brand{min-height:54px}
+ .mast .sections{display:grid;grid-template-columns:repeat(4,1fr);flex:1;gap:0}
+ .mast .sections a{justify-content:center}
+ .page-index .mast .sections{flex:auto}
+ .page-index .ctrl{align-items:stretch}
+ .ctrl nav,.ctrl .flex{width:100%}
+ .ctrl input{flex:1}
+ .waiting{gap:18px;padding:16px}
+ .waiting div{min-width:150px;padding-right:14px}
+ .waiting p{flex:1}
+ .waiting button{padding:8px}
+ .headnote p{width:100%}
+ body .box,body .card{padding:18px}
+ .cards>div{padding:15px}
+ .projects td.long{min-width:0}
+ .page-index .row .badge{display:block;width:max-content;margin:4px 0}
+}
+
+@media(max-width:820px){
+ .jump{display:block;margin:10px 0;color:var(--blue);font-size:15px;padding:4px 0;border:none;background:transparent}
+ .headnote p{gap:2px 14px}
+ .headnote .summaryDate:first-child{width:100%}
+ .records .fields tbody tr{grid-template-columns:minmax(0,1fr) minmax(106px,auto)}
+ .records.performance .fields tbody tr{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .records.awaiting tr td:nth-child(4){white-space:nowrap}
+ .records .fields .phase{font-size:13px}
+ .records .fields td.event{width:auto}
+ .records .fields td.long{width:auto;min-width:0;max-width:none}
+ .records .fields td.long::before{font-size:13px}
+ .fields .wrap{width:auto;max-width:none;min-width:0}
+ .page-index .row p{font-size:14px}
+ body .box,body .card{padding:16px;margin:14px 0}
+ body .scroll{overflow:visible}
+ body table.fields,.fields tbody{display:block}
+ .fields thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .fields tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px;padding:15px 0;border-bottom:1px solid var(--line)}
+ .fields tbody tr:last-child{border:0;padding-bottom:0}
+ .fields tbody tr:first-child{padding-top:0}
+ .fields tbody tr:has(button.on){background:white}
+ body table.fields tbody tr td{display:block;white-space:normal;text-align:left;min-width:0;max-width:none;width:auto;font-size:15px;border:none;padding:0;overflow-wrap:anywhere}
+ .fields td::before{content:attr(data-label);display:block;font-size:13px;font-weight:400;color:var(--sub);margin-bottom:2px}
+ .fields tr td:first-child{grid-column:1/-1;font-weight:650}
+ .fields :is(td.event,td.long,td.wrap){grid-column:1/-1}
+ .fields tr td:first-child::before{display:inline;margin-right:10px}
+ .fields td:first-child:has(button)::before{display:none}
+ .fields tbody tr:hover{background:transparent}
+ .fields td button{min-height:36px}
+ .fields .mini{min-width:0}
+ .mini .rail{flex:1;min-width:16px;max-width:84px}
+ .fields td small{font-size:14px}
+ .projects .fields tr td:first-child,.awaiting .fields tr td:first-child{grid-column:auto}
+ .projects .fields tr td:first-child::before{display:block}
+ .awaiting .fields tr td:nth-child(2){align-self:center;justify-self:end}
+ .awaiting .fields tr td:nth-child(2)::before,.awaiting .fields tr td.event::before{display:none}
+ .awaiting .fields tr td.event{line-height:1.65;font-size:16px}
+ .awaiting .fields tr td:last-child::before{display:none}
+ .awaiting .fields tr td:last-child{align-self:end;justify-self:end}
+ .awaiting .fields tr td:nth-child(4)::before{display:inline;margin-right:4px}
+ .awaiting .fields tr td:nth-child(4){font-size:14px;color:var(--sub)}
+ .fields button.links small{display:inline;margin-left:7px}
+ .fields button.links br{display:none}
+ .performance .fields tr td:first-child{grid-column:auto}
+ .performance .fields tr td:nth-child(2){justify-self:end;align-self:center}
+ .performance .fields tr td:nth-child(2)::before{display:none}
+ .performance .fields tr td:last-child{grid-column:1/-1;background:#f1f6f5;padding:6px 10px;border-radius:6px}
+ .performance .fields tr td:last-child::before{display:inline;margin-right:12px}
+ .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+ .tools input{width:100%;max-width:none;grid-column:1/3}
+ .tools select{max-width:none;width:100%;min-width:0}
+ .tools #clear{grid-row:1;grid-column:3}
+ .tools #csv{width:100%}
+ .tools:has(#market[hidden]) #kind{grid-column:1/3}
+ .hero .tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+ .hero .tray>div+div{border:none;padding:0}
+ .hero .tray>div:last-child:nth-child(odd){grid-column:1/-1}
+ .hero b{font-size:23px}
+ .hero small{display:block}
+ body .status{font-size:14px}
+ body .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .cards>div:nth-child(n+3){border-top:1px solid var(--edge)}
+ .cards>div:nth-child(odd){border-left:none}
+ .cards b{font-size:24px}
+ .waiting{display:grid;grid-template-columns:1fr auto;gap:12px}
+ .waiting div{border:0;padding:0}
+ .waiting p{grid-column:1/-1;grid-row:2}
+ .waiting button{grid-column:2;grid-row:1}
+ .cards small{display:block}
+ .fields td small{white-space:normal}
+}
+@media(max-width:680px){
+ body{font-size:15px}
+ header .mast{display:flex;flex-wrap:wrap;gap:0}
+ header .mast .sections{flex:auto;width:100%;height:44px;min-height:0;order:3}
+ header .mast .sections a{font-size:15px}
+ header .mast .brand{font-size:18px;gap:6px;min-height:50px}
+ .brand svg{width:26px;height:26px}
+ .mast aside{gap:12px}
+ .mast aside a,.mast aside button{font-size:13px}
+ body h1{font-size:24px;margin:20px 0 6px}
+ body h2,.box h2{font-size:18px}
+ body h3{font-size:16px}
+ body button,body select{padding:8px 11px;font-size:14px;min-height:40px}
+ body footer{font-size:13px}
+ .titlebar h1{display:none}
+ .titlebar{margin:17px 0 12px}
+ .titlebar nav,main>nav{width:100%;gap:2px;padding:3px}
+ .titlebar nav button,main>nav button{flex:1;padding:8px 3px;font-size:15px}
+ .page-compute main>nav{display:grid;grid-template-columns:1fr 1fr}
+ .actions{width:100%;align-items:center}
+ .actions button{padding:5px 2px;flex:1;min-height:35px}
+ .actions span{padding:0 7px}
+ .headnote p,.meta p,main>h1+p{font-size:14px}
+ .headnote{gap:10px;margin-bottom:12px}
+ .cards>div{padding:12px}
+ .cards small{font-size:13px}
+ .cards b{font-size:22px}
+ .waiting{padding:14px;gap:10px}
+ .waiting strong{font-size:25px}
+ .waiting p{border-top:1px solid var(--edge);padding-top:10px;font-size:14px}
+ .waiting button{font-size:14px}
+ .waiting div{min-width:0}
+ .waiting span{font-size:13px}
+ #summary details{font-size:14px}
+ .tools{margin:15px 0 14px;gap:7px}
+ .tools button,.tools select{padding:8px}
+ .box h2{gap:5px 10px;margin-bottom:12px}
+ .box h2 small{font-size:13px}
+ .compare .chart{grid-template-columns:74px 1fr 52px;gap:6px;font-size:14px}
+ .compare .fields tbody tr{gap:7px}
+ .fields tbody tr{padding:17px 0}
+ .fields tbody tr:not(:last-child){border-bottom:2px solid #e5ebeb}
+ .fields .links[data-row]{font-size:17px}
+ .hero{padding:17px 16px;margin:12px 0}
+ .hero h2{font-size:19px}
+ .hero .tray{gap:14px 12px;padding-top:14px}
+ .hero p{font-size:14px;margin:7px 0 12px}
+ .hero b{font-size:22px}
+ .hero small{font-size:13px}
+ body .plot{grid-template-columns:60px minmax(0,1fr) 72px;gap:6px;margin:15px 0}
+ body .two .card+.card{margin-top:14px}
+ .note,.audit{padding:12px 14px}
+ .card .between,.card .switch{gap:7px}
+ .card .switch{flex-wrap:wrap}
+ #status details{margin-top:4px}
+ .page-index .meta{margin:16px 0 12px;gap:7px}
+ .meta h1{margin:0 0 4px}
+ .meta p{font-size:13px}
+ .meta button{font-size:14px}
+ .meta .flex{gap:8px}
+ #metrics button{padding:11px;font-size:14px}
+ #metrics b{font-size:21px}
+ #metrics small{font-size:13px}
+ .ctrl{margin:14px 0;gap:8px}
+ body .ctrl :is(button,select){font-size:14px;padding:7px 9px}
+ .ctrl .flex, .ctrl nav{flex-wrap:nowrap;gap:6px}
+ .ctrl nav #filter{max-width:116px;flex:1;min-width:0}
+ .ctrl input{min-width:0;padding:7px 8px}
+ body .head{padding:12px;font-size:13px}
+ .row{grid-template-columns:30px minmax(0,1fr) auto;gap:10px;padding:14px 12px}
+ .row b{font-size:16px}
+ .row .mid small{font-size:13px}
+ .row .mid p{font-size:14px;line-height:1.6;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+ .page-index .row .badge{font-size:12px;display:inline-block;margin:2px 0 2px 5px}
+ .row .tail{font-size:15px;max-width:85px}
+ .row .tail time{font-size:12px}
+ .spec small{font-size:13px}
+ .page-index .intro .spec b{font-size:17px}
+ .reading .meta{display:none}
+ dialog{max-width:96vw;padding:16px}
+ .page-index dialog table{display:block;overflow:auto}
+}
+@media(max-width:405px){
+ .ctrl nav{display:grid;grid-template-columns:1fr 1fr}
+ .ctrl nav #filter{max-width:none;width:100%}
+ .ctrl .flex{display:grid;grid-template-columns:1fr 1fr}
+ .ctrl #q{width:100%;grid-column:1/-1}
+}
+@media(max-width:365px){
+ .mast aside{gap:7px}
+ .mast aside a,.mast aside button{font-size:12px}
+ .brand svg{width:22px}
+ .mast .brand{font-size:16px}
+ .tools #csv{padding:8px 6px}
+ .fields button.links small{display:block;margin:0}
+ .waiting button{padding:5px}
+ .waiting strong{font-size:23px}
+ .waiting{padding:11px}
+ .cards>div{padding:10px}
+ #metrics button{padding:9px}
+ #metrics small{font-size:12px}
+ .row .tail{max-width:74px;font-size:14px}
+ .row .tail time{font-size:11px}
+ .row{padding:13px 9px;gap:7px}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.hero .tradeLink{display:inline-block;color:#a6f0d9;text-decoration:none;margin-top:14px;border-bottom:1px solid #71beaa}
+@media(max-width:1100px){
+ header .mast{gap:16px}
+ .mast .sections{gap:15px}
+}
+@media(max-width:960px){
+ header .mast .sections{grid-template-columns:repeat(5,1fr);gap:0}
+ header .mast{gap:0 10px}
+}
+@media(max-width:680px){
+ header .mast .sections a{font-size:14px}
+}
+@media(max-width:370px){
+ header .mast .sections a{font-size:13px}
+}</style>
+<style>
+*{box-sizing:border-box}p{margin:7px 0 14px;color:var(--sub)}button,select{background:white;color:inherit;border:1px solid #bccdcc;cursor:pointer}h2{margin:0}
+.bar,.tabs,.actionsReview{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar{justify-content:space-between;margin:22px 0 12px}.bar h1{margin:0}
+.tabs{margin:18px 0;gap:5px;border-bottom:1px solid #cbdad9}
+.tabs button{background:none;border:none;border-radius:0;font-size:16px;padding:12px 22px}
+.tabs button[aria-pressed=true]{box-shadow:inset 0 -3px #047265;color:var(--blue);font-weight:bold}
+.actionsReview{margin:14px 0}.actionsReview label{display:flex;align-items:center;gap:8px}
+#csv{margin-left:auto}
+.statsReview{display:grid;grid-template-columns:repeat(4,1fr);background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.statsReview>div{padding:15px 20px;border-left:1px solid var(--line)}
+.statsReview>div:first-child{background:var(--deep);color:white;border:none}
+.statsReview b{font-size:26px;display:block}
+.outcome{padding:18px 0;margin:0;color:var(--ink)}
+.pos{color:#007365}.neg{color:#ac4819}
+.listReview,details.method{border:1px solid var(--line);border-radius:12px;background:white;padding:17px 20px;margin-bottom:16px}
+summary{cursor:pointer}
+.gridReview{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.chartReview{margin:6px 0 14px}
+.chartReview div{display:grid;grid-template-columns:110px 1fr 74px;align-items:center;gap:10px;margin:12px 0}
+.chartReview span{background:linear-gradient(90deg,#edf3f3 49.8%,#6b868b 49.8% 50.2%,#edf3f3 50.2%);height:14px;position:relative}
+.chartReview i{position:absolute;height:100%;background:#118676;border-radius:2px}
+.chartReview .loss{background:#b75b30}
+.chartReview b{text-align:right}
+.rowsReview details{border-top:1px solid var(--line);padding-block:12px}
+.rowsReview summary{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:12px;align-items:center;color:inherit}
+.rowsReview summary b:before{content:'＋';color:var(--blue);margin-right:8px}
+.rowsReview details[open] summary b:before{content:'−'}
+.rowsReview summary small{display:block;font-weight:400;font-size:13px}
+.rowsReview details p{overflow-wrap:anywhere;margin:14px 0 0;padding:12px;background:#f3f7f7;border-radius:8px}
+.rowsReview details a{display:inline-block;margin-top:10px}
+#more{display:block;margin:14px auto 0}
+[hidden]{display:none!important}
+@media(max-width:800px){.gridReview{grid-template-columns:1fr;gap:0}.statsReview{grid-template-columns:repeat(2,minmax(0,1fr))}.statsReview>div{border-bottom:1px solid var(--line);padding:12px}.statsReview b{font-size:22px}.rowsReview summary{grid-template-columns:1fr 1fr;gap:6px 12px}.rowsReview summary b{grid-column:1/-1}.listReview,details.method{padding:15px}.actionsReview{display:grid;grid-template-columns:1fr 1fr}.actionsReview label{display:block;font-size:14px}select{display:block;width:100%;max-width:100%;min-width:0}.tabs button{flex:1;padding-inline:1px;font-size:15px}.bar h1{font-size:23px}.chartReview div{grid-template-columns:95px 1fr 64px;gap:7px;font-size:14px}.statsReview small{font-size:13px}#csv{margin:0;align-self:end}}
+</style>
+<body class="page-trade"><header><div class="mast"><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 29V20M13 29V14M22 29V19M31 29V11" stroke="#7cd9cd" stroke-width="4"/><path d="M2 14L13 6L22 11L31 4" fill="none" stroke="white" stroke-width="2.5"/><circle cx="31" cy="4" r="3" fill="#ffca71"/></svg>异动手记</a><div class="sections" role="navigation" aria-label="主导航"><a href="index.html">观察台</a><a href="research.html">信号验证</a><a href="us.html">美股数据</a><a href="compute.html">AI 算力</a><a href="trade.html" aria-current="page">交易建议</a></div></div></header>
+<main>
+<div class="bar"><h1>策略验证</h1><a href="trade.html">← 交易建议</a></div>
+<div class="tabs"><button data-tab="back">价格规则回放</button><button data-tab="forward">建议发布后跟踪</button></div>
+<p id="intro">读取策略记录…</p>
+<div class="actionsReview">
+<label>标的<select id="ticker"><option value="">全部美股</option></select></label>
+<label id="yearBox">信号年份<select id="year"><option value="">全部年份</option><option>2025</option><option>2026</option></select></label>
+<label id="costBox">双边合计成本<select id="cost"><option value="0">0%</option><option value="0.2" selected>0.2%</option><option value="0.5">0.5%</option><option value="1">1%</option></select></label>
+<label id="statusBox" hidden>发布状态<select id="status"><option value="">全部状态</option></select></label>
+<label id="periodBox" hidden>评估周期<select id="period"><option value="1">1 日</option><option value="2">5 日</option><option value="3" selected>20 日</option></select></label>
+<button id="csv">导出 CSV</button></div>
+<section aria-live="polite" id="metricsReview"></section>
+<details class="method"><summary>计算方法、数据来源与限制</summary>
+<p>历史回放使用当前选出的 14 只股票及 SPY 的 Nasdaq 日线。2024 年 11 月起的数据用于预热。仅接受有完整 20 日后续行情的信号。同一只股票未退出前不重复开仓，其他标的可以重叠。</p>
+<p>当日收盘超过此前 20 日最高价，且超出幅度不大于 14 日平均真实波幅时，次日开盘仍在区间才按开盘价模拟。真实波幅为当日最高价和前收盘价的较大值减去最低价和前收盘价的较小值。入场后，以此前 10 日最低价为退出参考线，只上移不下调。收盘跌破则次日开盘退出，否则在持有的第 20 日收盘退出。开盘能否以该价成交未经验证。</p>
+<p>单笔净收益为（卖价 ÷ 买价 − 1）× 100，减去按投入本金计的合计成本。SPY 使用完全相同的进出时点，不扣成本。只看价格，未计分红、税费和实际滑点，未独立调整拆股。样本由现在的股票池筛出，存在选择偏差。等权单笔均值不能视为组合或年化收益。</p>
+<p>发布后跟踪保留每只美股每个收盘日首份入库的判定，包括待核实。以该快照生成日期（纽约时间）之后首个 SPY 交易日收盘为起点，按第 1、5、20 个后续交易日收盘比较。业务资料与当时的阈值一并留存。记录可能重叠，不假设发生买卖，回避和防守也按股票原方向计算。若基准日历或个股价格缺失，保留空值。</p>
+<a href="https://www.nasdaq.com/market-activity/etf/spy/historical">SPY 日线</a>　<a href="review.json">复核数据</a>　<a href="https://github.com/yisun1994/signal-ledger/blob/main/price-test.mjs">回放代码</a></details>
+<section class="listReview"><h2 id="tableTitle"></h2><p>展开一条记录核对价格和判断依据。</p><div class="rowsReview" id="rows"></div><button id="more">查看更多</button></section>
+<footer>价格单位为美元，超额为收益率之差，单位为百分点。<a href="trade.html">返回交易建议</a></footer></main>
+<script type="application/json" id="data-review">{"at":"2026-12-15 17:27","days":["2026-11-13","2026-11-16","2026-11-17","2026-11-18","2026-11-19","2026-11-20","2026-11-23","2026-11-24","2026-11-25","2026-11-27","2026-11-30","2026-12-01","2026-12-02","2026-12-03","2026-12-04","2026-12-07","2026-12-08","2026-12-09","2026-12-10","2026-12-11","2026-12-14"],"rows":[{"code":"PLTR","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"待突破","close":17589,"high":19222,"limit":20042,"low":16829,"period":"2026-08-01 至 2026-10-31 对比 2025-08-01 至 2025-10-31","facts":["非国防合同净承诺同比 38.1%","两期各去最大合同后同比 58.9%","正净额机构 8 → 12 家"],"points":[null,null,null,null]},{"code":"MMS","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"回避","close":6508,"high":6615,"limit":6856,"low":5891,"period":"2026-08-01 至 2026-10-31 对比 2025-08-01 至 2025-10-31","facts":["非国防合同净承诺同比 -20.0%","两期各去最大合同后同比 -50.5%","正净额机构 11 → 7 家"],"points":[null,null,null,null]},{"code":"TYL","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"待突破","close":41116,"high":43736,"limit":44883,"low":40269,"period":"2026-08-01 至 2026-10-31 对比 2025-08-01 至 2025-10-31","facts":["非国防合同净承诺同比 9.0%","两期各去最大合同后同比 40.7%","正净额机构 14 → 16 家"],"points":[null,null,null,null]},{"code":"SYK","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"防守","close":29294,"high":33489,"limit":34489,"low":29452,"period":"2026-06-01 至 2026-11-30 对比 2025-06-01 至 2025-11-30","facts":["510(k) 记录 14 → 21 件","产品代码 13 → 17 类","件数同比 50.0%"],"points":[null,null,null,null]},{"code":"BSX","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"待突破","close":4516,"high":4570,"limit":4726,"low":4256,"period":"2026-06-01 至 2026-11-30 对比 2025-06-01 至 2025-11-30","facts":["510(k) 记录 11 → 16 件","产品代码 10 → 13 类","件数同比 45.5%"],"points":[null,null,null,null]},{"code":"ISRG","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"观察","close":41035,"high":44885,"limit":46249,"low":39447,"period":"2026-06-01 至 2026-11-30 对比 2025-06-01 至 2025-11-30","facts":["510(k) 记录 13 → 7 件","产品代码 3 → 4 类","件数同比 -46.2%"],"points":[null,null,null,null]},{"code":"ABT","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"回避","close":10367,"high":11044,"limit":11350,"low":10040,"period":"2026-06-01 至 2026-11-30 对比 2025-06-01 至 2025-11-30","facts":["510(k) 记录 14 → 11 件","产品代码 11 → 8 类","件数同比 -21.4%"],"points":[null,null,null,null]},{"code":"RMD","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"观察","close":23958,"high":24749,"limit":25403,"low":23017,"period":"2026-06-01 至 2026-11-30 对比 2025-06-01 至 2025-11-30","facts":["510(k) 记录 0 → 2 件","产品代码 0 → 2 类","件数同比 基数不足"],"points":[null,null,null,null]},{"code":"DXCM","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"观察","close":7754,"high":8619,"limit":8992,"low":7004,"period":"2026-06-01 至 2026-11-30 对比 2025-06-01 至 2025-11-30","facts":["510(k) 记录 1 → 3 件","产品代码 1 → 2 类","件数同比 200.0%"],"points":[null,null,null,null]},{"code":"PODD","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"观察","close":13724,"high":15539,"limit":16063,"low":12650,"period":"2026-06-01 至 2026-11-30 对比 2025-06-01 至 2025-11-30","facts":["510(k) 记录 0 → 1 件","产品代码 0 → 1 类","件数同比 基数不足"],"points":[null,null,null,null]},{"code":"MDT","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"观察","close":9336,"high":10449,"limit":10726,"low":8964,"period":"2026-06-01 至 2026-11-30 对比 2025-06-01 至 2025-11-30","facts":["510(k) 记录 13 → 17 件","产品代码 12 → 11 类","件数同比 30.8%"],"points":[null,null,null,null]},{"code":"NVDA","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"待核实","close":12362,"high":17150,"limit":17994,"low":12388,"period":"截至 2026-10-25 的单季营收与期末产成品，各自同比","facts":["单季营收同比 103.2%","产成品同比 -10.0%","总库存同比 100.8%"],"points":[null,null,null,null]},{"code":"VRT","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"待核实","close":17058,"high":21449,"limit":22694,"low":16616,"period":"截至 2026-09-30 的单季营收与期末产成品，各自同比","facts":["单季营收同比 61.2%","产成品同比 121.5%","总库存同比 128.8%"],"points":[null,null,null,null]},{"code":"ETN","day":"2026-12-14","at":"2026-12-15 17:27","after":"2026-12-15","state":"待核实","close":31745,"high":36313,"limit":37632,"low":31877,"period":"截至 2026-09-30 的单季营收与期末产成品，各自同比","facts":["单季营收同比 28.0%","产成品同比 28.3%","总库存同比 28.8%"],"points":[null,null,null,null]}],"replay":{"start":"2025-01-01","lastSignal":"2026-11-13","end":"2026-12-14","universe":["PLTR","MMS","TYL","SYK","BSX","ISRG","ABT","RMD","DXCM","PODD","MDT","NVDA","VRT","ETN"],"trades":[{"code":"PLTR","signal":"2025-02-06","start":"2025-02-07","end":"2025-02-25","days":12,"entry":11166,"exit":9065,"base":60689,"last":59715,"reason":"破位","high":10691,"limit":11296,"floor":9932},{"code":"PLTR","signal":"2025-04-23","start":"2025-04-24","end":"2025-05-21","days":20,"entry":10153,"exit":12058,"base":53672,"last":58286,"reason":"到期","high":9899,"limit":10770,"floor":10532},{"code":"PLTR","signal":"2025-06-11","start":"2025-06-12","end":"2025-06-30","days":12,"entry":13640,"exit":13779,"base":60001,"last":61738,"reason":"破位","high":13528,"limit":14205,"floor":13335},{"code":"PLTR","signal":"2025-07-14","start":"2025-07-15","end":"2025-08-11","days":20,"entry":14893,"exit":18268,"base":62752,"last":63592,"reason":"到期","high":14822,"limit":15448,"floor":15106},{"code":"PLTR","signal":"2025-09-18","start":"2025-09-19","end":"2025-10-06","days":12,"entry":17707,"exit":17918,"base":66233,"last":67162,"reason":"破位","high":17180,"limit":17846,"floor":17429},{"code":"PLTR","signal":"2025-10-27","start":"2025-10-28","end":"2025-11-14","days":14,"entry":18948,"exit":16698,"base":68705,"last":66538,"reason":"破位","high":18820,"limit":19595,"floor":17501},{"code":"PLTR","signal":"2025-12-19","start":"2025-12-22","end":"2026-01-05","days":9,"entry":19504,"exit":17488,"base":68394,"last":68654,"reason":"破位","high":19039,"limit":19790,"floor":17650},{"code":"PLTR","signal":"2026-08-07","start":"2026-08-10","end":"2026-09-04","days":20,"entry":17101,"exit":17433,"base":77260,"last":77019,"reason":"到期","high":16608,"limit":17535,"floor":16890},{"code":"PLTR","signal":"2026-09-23","start":"2026-09-24","end":"2026-10-19","days":18,"entry":18920,"exit":18700,"base":76407,"last":76723,"reason":"破位","high":18837,"limit":19518,"floor":18763},{"code":"MMS","signal":"2025-01-02","start":"2025-01-03","end":"2025-01-30","days":18,"entry":7558,"exit":7575,"base":58753,"last":60396,"reason":"破位","high":7526,"limit":7701,"floor":7589},{"code":"MMS","signal":"2025-05-12","start":"2025-05-13","end":"2025-05-27","days":10,"entry":7682,"exit":7319,"base":58341,"last":58607,"reason":"破位","high":7642,"limit":7852,"floor":7273},{"code":"MMS","signal":"2025-07-02","start":"2025-07-03","end":"2025-07-31","days":20,"entry":7289,"exit":7386,"base":62245,"last":63208,"reason":"到期","high":7234,"limit":7390,"floor":6966},{"code":"MMS","signal":"2025-08-05","start":"2025-08-06","end":"2025-09-03","days":20,"entry":7567,"exit":8855,"base":62905,"last":64374,"reason":"到期","high":7528,"limit":7712,"floor":8400},{"code":"MMS","signal":"2025-09-11","start":"2025-09-12","end":"2025-10-09","days":20,"entry":8984,"exit":8827,"base":65760,"last":67116,"reason":"到期","high":8982,"limit":9162,"floor":8707},{"code":"MMS","signal":"2026-01-07","start":"2026-01-08","end":"2026-01-29","days":15,"entry":9172,"exit":9517,"base":68882,"last":69639,"reason":"破位","high":9109,"limit":9312,"floor":9507},{"code":"MMS","signal":"2026-07-27","start":"2026-07-28","end":"2026-08-11","days":11,"entry":6205,"exit":5522,"base":73919,"last":77453,"reason":"破位","high":6078,"limit":6269,"floor":5675},{"code":"MMS","signal":"2026-10-15","start":"2026-10-16","end":"2026-11-12","days":20,"entry":6073,"exit":6487,"base":77324,"last":75712,"reason":"到期","high":6019,"limit":6205,"floor":6109},{"code":"TYL","signal":"2025-01-27","start":"2025-01-28","end":"2025-02-25","days":20,"entry":60504,"exit":61583,"base":60062,"last":59424,"reason":"到期","high":59926,"limit":61208,"floor":60000},{"code":"TYL","signal":"2025-06-10","start":"2025-06-11","end":"2025-07-10","days":20,"entry":58487,"exit":55990,"base":60419,"last":62582,"reason":"到期","high":58317,"limit":59496,"floor":57148},{"code":"TYL","signal":"2025-08-04","start":"2025-08-05","end":"2025-08-25","days":15,"entry":60271,"exit":56361,"base":63179,"last":64404,"reason":"破位","high":59521,"limit":60626,"floor":56343},{"code":"TYL","signal":"2026-04-29","start":"2026-04-30","end":"2026-05-05","days":4,"entry":35800,"exit":32700,"base":71463,"last":72177,"reason":"破位","high":35083,"limit":36221,"floor":32861},{"code":"TYL","signal":"2026-07-28","start":"2026-07-29","end":"2026-08-25","days":20,"entry":33835,"exit":35006,"base":73997,"last":76591,"reason":"到期","high":33073,"limit":34544,"floor":30800},{"code":"TYL","signal":"2026-08-27","start":"2026-08-28","end":"2026-09-11","days":10,"entry":37032,"exit":33601,"base":77176,"last":76472,"reason":"破位","high":36000,"limit":37389,"floor":34200},{"code":"TYL","signal":"2026-10-20","start":"2026-10-21","end":"2026-11-17","days":20,"entry":37489,"exit":40943,"base":77117,"last":73244,"reason":"到期","high":36993,"limit":38076,"floor":38700},{"code":"SYK","signal":"2025-01-27","start":"2025-01-28","end":"2025-02-13","days":13,"entry":40061,"exit":38624,"base":60062,"last":60448,"reason":"破位","high":39621,"limit":40388,"floor":38677},{"code":"SYK","signal":"2025-05-02","start":"2025-05-05","end":"2025-05-23","days":15,"entry":37785,"exit":37555,"base":56257,"last":57598,"reason":"破位","high":37618,"limit":38578,"floor":37916},{"code":"SYK","signal":"2025-06-25","start":"2025-06-26","end":"2025-07-24","days":20,"entry":39300,"exit":39666,"base":60899,"last":63442,"reason":"到期","high":38869,"limit":39448,"floor":38714},{"code":"SYK","signal":"2025-10-22","start":"2025-10-23","end":"2025-11-03","days":8,"entry":38700,"exit":35660,"base":66812,"last":68567,"reason":"破位","high":38312,"limit":39071,"floor":36757},{"code":"SYK","signal":"2026-02-20","start":"2026-02-23","end":"2026-03-09","days":11,"entry":38029,"exit":36076,"base":68783,"last":66639,"reason":"破位","high":37809,"limit":38811,"floor":36890},{"code":"SYK","signal":"2026-07-28","start":"2026-07-29","end":"2026-08-21","days":18,"entry":34412,"exit":32603,"base":73997,"last":76605,"reason":"破位","high":33879,"limit":34977,"floor":33100},{"code":"BSX","signal":"2025-01-16","start":"2025-01-17","end":"2025-02-14","days":20,"entry":9793,"exit":10611,"base":59696,"last":60970,"reason":"到期","high":9736,"limit":9914,"floor":10070},{"code":"BSX","signal":"2025-05-02","start":"2025-05-05","end":"2025-06-02","days":20,"entry":10454,"exit":10417,"base":56257,"last":59271,"reason":"到期","high":10383,"limit":10618,"floor":10278},{"code":"BSX","signal":"2025-06-27","start":"2025-06-30","end":"2025-07-28","days":20,"entry":10650,"exit":10584,"base":61738,"last":63694,"reason":"到期","high":10578,"limit":10752,"floor":10226},{"code":"BSX","signal":"2025-09-03","start":"2025-09-04","end":"2025-09-15","days":8,"entry":10759,"exit":10281,"base":64442,"last":65964,"reason":"破位","high":10701,"limit":10870,"floor":10424},{"code":"BSX","signal":"2026-01-07","start":"2026-01-08","end":"2026-01-15","days":6,"entry":9890,"exit":8826,"base":68882,"last":69457,"reason":"破位","high":9809,"limit":9962,"floor":9386},{"code":"BSX","signal":"2026-08-03","start":"2026-08-04","end":"2026-08-25","days":16,"entry":4811,"exit":4879,"base":76063,"last":76616,"reason":"破位","high":4716,"limit":4893,"floor":4906},{"code":"ISRG","signal":"2025-01-17","start":"2025-01-21","end":"2025-02-18","days":20,"entry":59811,"exit":60089,"base":60067,"last":61149,"reason":"到期","high":58550,"limit":60070,"floor":56335},{"code":"ISRG","signal":"2025-05-07","start":"2025-05-08","end":"2025-06-05","days":20,"entry":54000,"exit":55806,"base":56524,"last":59305,"reason":"到期","high":53606,"limit":55152,"floor":53290},{"code":"ISRG","signal":"2025-11-07","start":"2025-11-10","end":"2025-12-08","days":20,"entry":56000,"exit":56689,"base":67724,"last":68363,"reason":"到期","high":55250,"limit":57171,"floor":54804},{"code":"ISRG","signal":"2026-01-06","start":"2026-01-07","end":"2026-01-15","days":7,"entry":59289,"exit":55374,"base":69219,"last":69457,"reason":"破位","high":58345,"limit":59343,"floor":55540},{"code":"ISRG","signal":"2026-04-22","start":"2026-04-23","end":"2026-05-11","days":13,"entry":48450,"exit":44691,"base":70950,"last":73645,"reason":"破位","high":48018,"limit":49453,"floor":45129},{"code":"ISRG","signal":"2026-07-06","start":"2026-07-07","end":"2026-07-15","days":7,"entry":43950,"exit":37855,"base":75022,"last":75424,"reason":"破位","high":43085,"limit":44328,"floor":39752},{"code":"ISRG","signal":"2026-09-21","start":"2026-09-22","end":"2026-10-19","days":20,"entry":40300,"exit":43318,"base":77403,"last":76648,"reason":"到期","high":39491,"limit":40712,"floor":39104},{"code":"ISRG","signal":"2026-10-22","start":"2026-10-23","end":"2026-11-18","days":19,"entry":44365,"exit":43020,"base":75990,"last":73337,"reason":"破位","high":44040,"limit":45355,"floor":43405},{"code":"ABT","signal":"2025-01-22","start":"2025-01-23","end":"2025-02-20","days":20,"entry":11813,"exit":13317,"base":60580,"last":61038,"reason":"到期","high":11690,"limit":11906,"floor":12600},{"code":"ABT","signal":"2025-02-21","start":"2025-02-24","end":"2025-03-12","days":13,"entry":13449,"exit":13229,"base":60202,"last":56217,"reason":"破位","high":13328,"limit":13579,"floor":13346},{"code":"ABT","signal":"2025-06-24","start":"2025-06-25","end":"2025-07-14","days":13,"entry":13787,"exit":13202,"base":60791,"last":62316,"reason":"破位","high":13706,"limit":13946,"floor":13238},{"code":"ABT","signal":"2025-08-08","start":"2025-08-11","end":"2025-09-08","days":20,"entry":13408,"exit":13220,"base":63746,"last":64883,"reason":"到期","high":13358,"limit":13590,"floor":13014},{"code":"ABT","signal":"2025-09-19","start":"2025-09-22","end":"2025-10-16","days":19,"entry":13533,"exit":12953,"base":66220,"last":66682,"reason":"破位","high":13496,"limit":13753,"floor":13118},{"code":"ABT","signal":"2025-11-14","start":"2025-11-17","end":"2025-12-09","days":16,"entry":13068,"exit":12283,"base":66970,"last":68315,"reason":"破位","high":12982,"limit":13185,"floor":12389},{"code":"ABT","signal":"2026-02-23","start":"2026-02-24","end":"2026-03-06","days":9,"entry":11506,"exit":11072,"base":68190,"last":67341,"reason":"破位","high":11376,"limit":11584,"floor":11118},{"code":"ABT","signal":"2026-06-25","start":"2026-06-26","end":"2026-07-15","days":13,"entry":9386,"exit":8799,"base":72895,"last":75424,"reason":"破位","high":9292,"limit":9525,"floor":9061},{"code":"ABT","signal":"2026-07-16","start":"2026-07-17","end":"2026-08-13","days":20,"entry":10100,"exit":11127,"base":74208,"last":77788,"reason":"到期","high":9814,"limit":10135,"floor":10289},{"code":"ABT","signal":"2026-08-18","start":"2026-08-19","end":"2026-09-02","days":11,"entry":11323,"exit":10932,"base":77036,"last":76245,"reason":"破位","high":11247,"limit":11505,"floor":10954},{"code":"ABT","signal":"2026-10-15","start":"2026-10-16","end":"2026-11-12","days":20,"entry":10565,"exit":10725,"base":77324,"last":75712,"reason":"到期","high":10454,"limit":10691,"floor":10154},{"code":"RMD","signal":"2025-01-24","start":"2025-01-27","end":"2025-02-18","days":16,"entry":24946,"exit":23110,"base":59481,"last":61088,"reason":"破位","high":24931,"limit":25507,"floor":23500},{"code":"RMD","signal":"2025-05-02","start":"2025-05-05","end":"2025-06-02","days":20,"entry":24089,"exit":24403,"base":56257,"last":59271,"reason":"到期","high":23966,"limit":24715,"floor":24249},{"code":"RMD","signal":"2025-06-24","start":"2025-06-25","end":"2025-07-23","days":20,"entry":25677,"exit":27337,"base":60791,"last":63421,"reason":"到期","high":25547,"limit":25923,"floor":25140},{"code":"RMD","signal":"2025-07-23","start":"2025-07-24","end":"2025-08-20","days":20,"entry":27337,"exit":28906,"base":63460,"last":63811,"reason":"到期","high":26865,"limit":27346,"floor":27666},{"code":"RMD","signal":"2025-08-22","start":"2025-08-25","end":"2025-08-28","days":4,"entry":29338,"exit":28132,"base":64404,"last":64724,"reason":"破位","high":29308,"limit":29847,"floor":28272},{"code":"RMD","signal":"2025-10-07","start":"2025-10-08","end":"2025-10-23","days":12,"entry":28406,"exit":26649,"base":67025,"last":66812,"reason":"破位","high":28304,"limit":28824,"floor":26764},{"code":"RMD","signal":"2026-02-05","start":"2026-02-06","end":"2026-03-06","days":20,"entry":26705,"exit":25287,"base":68146,"last":67238,"reason":"到期","high":26488,"limit":27187,"floor":25019},{"code":"RMD","signal":"2026-08-04","start":"2026-08-05","end":"2026-09-01","days":20,"entry":22200,"exit":23136,"base":77585,"last":76178,"reason":"到期","high":21998,"limit":22658,"floor":21866},{"code":"RMD","signal":"2026-10-12","start":"2026-10-13","end":"2026-11-02","days":15,"entry":23659,"exit":23127,"base":77734,"last":75945,"reason":"破位","high":23433,"limit":23927,"floor":23550},{"code":"DXCM","signal":"2025-01-24","start":"2025-01-27","end":"2025-02-13","days":14,"entry":8858,"exit":8396,"base":59481,"last":60448,"reason":"破位","high":8821,"limit":9133,"floor":8507},{"code":"DXCM","signal":"2025-02-18","start":"2025-02-19","end":"2025-03-04","days":10,"entry":9077,"exit":8576,"base":61008,"last":57971,"reason":"破位","high":8984,"limit":9230,"floor":8600},{"code":"DXCM","signal":"2025-05-07","start":"2025-05-08","end":"2025-06-05","days":20,"entry":8400,"exit":8574,"base":56524,"last":59305,"reason":"到期","high":8248,"limit":8572,"floor":8364},{"code":"DXCM","signal":"2025-07-25","start":"2025-07-28","end":"2025-08-01","days":5,"entry":8899,"exit":8057,"base":63748,"last":62630,"reason":"破位","high":8749,"limit":8935,"floor":8323},{"code":"DXCM","signal":"2025-10-22","start":"2025-10-23","end":"2025-11-03","days":8,"entry":7070,"exit":5855,"base":66812,"last":68567,"reason":"破位","high":7018,"limit":7227,"floor":6541},{"code":"DXCM","signal":"2025-12-02","start":"2025-12-03","end":"2025-12-31","days":20,"entry":6443,"exit":6637,"base":68057,"last":68192,"reason":"到期","high":6400,"limit":6607,"floor":6520},{"code":"DXCM","signal":"2026-01-22","start":"2026-01-23","end":"2026-02-06","days":11,"entry":7305,"exit":7057,"base":68815,"last":68146,"reason":"破位","high":7281,"limit":7561,"floor":7073},{"code":"DXCM","signal":"2026-05-19","start":"2026-05-20","end":"2026-06-17","days":20,"entry":6671,"exit":7123,"base":73571,"last":74096,"reason":"到期","high":6517,"limit":6774,"floor":7153},{"code":"DXCM","signal":"2026-07-16","start":"2026-07-17","end":"2026-07-24","days":6,"entry":7786,"exit":7105,"base":74208,"last":73851,"reason":"破位","high":7642,"limit":7922,"floor":7125},{"code":"DXCM","signal":"2026-08-03","start":"2026-08-04","end":"2026-08-31","days":20,"entry":8714,"exit":9106,"base":76063,"last":76705,"reason":"到期","high":8470,"limit":8815,"floor":8815},{"code":"PODD","signal":"2025-01-17","start":"2025-01-21","end":"2025-02-18","days":20,"entry":27902,"exit":28071,"base":60067,"last":61149,"reason":"到期","high":27533,"limit":28295,"floor":27418},{"code":"PODD","signal":"2025-05-12","start":"2025-05-13","end":"2025-06-09","days":19,"entry":31667,"exit":31040,"base":58341,"last":59972,"reason":"破位","high":31216,"limit":32441,"floor":31591},{"code":"PODD","signal":"2025-08-07","start":"2025-08-08","end":"2025-09-05","days":20,"entry":30355,"exit":34843,"base":63406,"last":64724,"reason":"到期","high":30024,"limit":30888,"floor":32669},{"code":"PODD","signal":"2025-09-09","start":"2025-09-10","end":"2025-09-18","days":7,"entry":35068,"exit":32203,"base":65362,"last":66189,"reason":"破位","high":35000,"limit":35623,"floor":33000},{"code":"PODD","signal":"2025-11-19","start":"2025-11-20","end":"2025-12-02","days":8,"entry":34725,"exit":31317,"base":67291,"last":68192,"reason":"破位","high":34103,"limit":35386,"floor":31206},{"code":"PODD","signal":"2026-07-02","start":"2026-07-06","end":"2026-07-31","days":20,"entry":16370,"exit":16535,"base":74874,"last":74703,"reason":"到期","high":16135,"limit":16739,"floor":15744},{"code":"PODD","signal":"2026-10-22","start":"2026-10-23","end":"2026-11-19","days":20,"entry":14787,"exit":13957,"base":75990,"last":73746,"reason":"破位","high":14663,"limit":15098,"floor":14500},{"code":"MDT","signal":"2025-01-15","start":"2025-01-16","end":"2025-02-13","days":20,"entry":8543,"exit":9220,"base":59417,"last":60973,"reason":"到期","high":8531,"limit":8691,"floor":8925},{"code":"MDT","signal":"2025-03-03","start":"2025-03-04","end":"2025-03-24","days":15,"entry":9475,"exit":9069,"base":57971,"last":57080,"reason":"破位","high":9305,"limit":9528,"floor":9035},{"code":"MDT","signal":"2025-05-12","start":"2025-05-13","end":"2025-05-23","days":9,"entry":8549,"exit":8062,"base":58341,"last":57598,"reason":"破位","high":8535,"limit":8690,"floor":8316},{"code":"MDT","signal":"2025-07-23","start":"2025-07-24","end":"2025-08-20","days":20,"entry":9204,"exit":9322,"base":63460,"last":63811,"reason":"到期","high":9192,"limit":9346,"floor":8918},{"code":"MDT","signal":"2025-09-18","start":"2025-09-19","end":"2025-10-16","days":20,"entry":9591,"exit":9504,"base":66233,"last":66064,"reason":"到期","high":9554,"limit":9734,"floor":9272},{"code":"MDT","signal":"2025-11-24","start":"2025-11-25","end":"2025-12-10","days":11,"entry":10380,"exit":9950,"base":66863,"last":68256,"reason":"破位","high":10259,"limit":10483,"floor":10097},{"code":"MDT","signal":"2026-01-30","start":"2026-02-02","end":"2026-02-17","days":11,"entry":10285,"exit":9588,"base":68958,"last":68014,"reason":"破位","high":10210,"limit":10412,"floor":9969},{"code":"MDT","signal":"2026-07-02","start":"2026-07-06","end":"2026-07-31","days":20,"entry":8325,"exit":8539,"base":74874,"last":74703,"reason":"到期","high":8283,"limit":8491,"floor":8119},{"code":"MDT","signal":"2026-08-10","start":"2026-08-11","end":"2026-08-28","days":14,"entry":8926,"exit":9029,"base":77453,"last":77176,"reason":"破位","high":8898,"limit":9118,"floor":9008},{"code":"MDT","signal":"2026-10-15","start":"2026-10-16","end":"2026-11-12","days":20,"entry":9583,"exit":10099,"base":77324,"last":75712,"reason":"到期","high":9472,"limit":9723,"floor":9304},{"code":"NVDA","signal":"2025-05-07","start":"2025-05-08","end":"2025-06-05","days":20,"entry":11825,"exit":13999,"base":56524,"last":59305,"reason":"到期","high":11540,"limit":11994,"floor":12916},{"code":"NVDA","signal":"2025-06-24","start":"2025-06-25","end":"2025-07-23","days":20,"entry":14927,"exit":17078,"base":60791,"last":63421,"reason":"到期","high":14620,"limit":14949,"floor":15839},{"code":"NVDA","signal":"2025-07-28","start":"2025-07-29","end":"2025-08-20","days":17,"entry":17796,"exit":17517,"base":63835,"last":63940,"reason":"破位","high":17472,"limit":17861,"floor":17590},{"code":"NVDA","signal":"2025-09-30","start":"2025-10-01","end":"2025-10-15","days":11,"entry":18524,"exit":18480,"base":66317,"last":66682,"reason":"破位","high":18455,"limit":18992,"floor":18148},{"code":"NVDA","signal":"2025-10-29","start":"2025-10-30","end":"2025-11-19","days":15,"entry":20515,"exit":18479,"base":68390,"last":66078,"reason":"破位","high":20315,"limit":20992,"floor":18350},{"code":"NVDA","signal":"2026-04-15","start":"2026-04-16","end":"2026-05-06","days":15,"entry":19743,"exit":19989,"base":70106,"last":72816,"reason":"破位","high":19651,"limit":20184,"floor":19722},{"code":"NVDA","signal":"2026-05-11","start":"2026-05-12","end":"2026-05-28","days":12,"entry":21855,"exit":21128,"base":73689,"last":75025,"reason":"破位","high":21780,"limit":22550,"floor":21389},{"code":"NVDA","signal":"2026-08-05","start":"2026-08-06","end":"2026-08-24","days":13,"entry":22153,"exit":21553,"base":77021,"last":76478,"reason":"破位","high":21439,"limit":22240,"floor":21620},{"code":"NVDA","signal":"2026-10-05","start":"2026-10-06","end":"2026-10-13","days":6,"entry":24210,"exit":22434,"base":77815,"last":77734,"reason":"破位","high":23788,"limit":24326,"floor":22703},{"code":"VRT","signal":"2025-01-22","start":"2025-01-23","end":"2025-01-28","days":4,"entry":14746,"exit":10418,"base":60580,"last":60062,"reason":"破位","high":14348,"limit":15058,"floor":11870},{"code":"VRT","signal":"2025-04-25","start":"2025-04-28","end":"2025-05-23","days":20,"entry":8695,"exit":10414,"base":55139,"last":57911,"reason":"到期","high":8693,"limit":9428,"floor":9213},{"code":"VRT","signal":"2025-06-24","start":"2025-06-25","end":"2025-07-23","days":20,"entry":12300,"exit":13019,"base":60791,"last":63421,"reason":"到期","high":12074,"limit":12549,"floor":12028},{"code":"VRT","signal":"2025-07-25","start":"2025-07-28","end":"2025-08-15","days":15,"entry":13913,"exit":13252,"base":63748,"last":64599,"reason":"破位","high":13352,"limit":13994,"floor":13535},{"code":"VRT","signal":"2025-09-19","start":"2025-09-22","end":"2025-10-17","days":20,"entry":14305,"exit":17400,"base":66220,"last":66439,"reason":"到期","high":14262,"limit":14877,"floor":15477},{"code":"VRT","signal":"2025-10-24","start":"2025-10-27","end":"2025-11-13","days":14,"entry":18999,"exit":16998,"base":68273,"last":68050,"reason":"破位","high":18450,"limit":19481,"floor":17750},{"code":"VRT","signal":"2026-01-28","start":"2026-01-29","end":"2026-02-26","days":20,"entry":19698,"exit":25923,"base":69639,"last":68930,"reason":"到期","high":18990,"limit":19797,"floor":19738},{"code":"VRT","signal":"2026-03-10","start":"2026-03-11","end":"2026-03-27","days":13,"entry":27211,"exit":24996,"base":67758,"last":64250,"reason":"破位","high":26667,"limit":28074,"floor":25512},{"code":"VRT","signal":"2026-04-09","start":"2026-04-10","end":"2026-05-07","days":20,"entry":28975,"exit":34001,"base":68132,"last":73158,"reason":"到期","high":28560,"limit":30165,"floor":29388},{"code":"VRT","signal":"2026-05-11","start":"2026-05-12","end":"2026-05-20","days":7,"entry":36132,"exit":32500,"base":73689,"last":73571,"reason":"破位","high":35984,"limit":37765,"floor":33060},{"code":"ETN","signal":"2025-03-24","start":"2025-03-25","end":"2025-03-31","days":5,"entry":30330,"exit":26800,"base":57530,"last":54983,"reason":"破位","high":30196,"limit":31299,"floor":28046},{"code":"ETN","signal":"2025-04-30","start":"2025-05-01","end":"2025-05-29","days":20,"entry":30200,"exit":32481,"base":56037,"last":59005,"reason":"到期","high":29354,"limit":30491,"floor":31291},{"code":"ETN","signal":"2025-06-16","start":"2025-06-17","end":"2025-07-16","days":20,"entry":33663,"exit":36289,"base":60021,"last":62422,"reason":"到期","high":33350,"limit":34140,"floor":34574},{"code":"ETN","signal":"2025-07-24","start":"2025-07-25","end":"2025-08-06","days":9,"entry":38800,"exit":35860,"base":63509,"last":62905,"reason":"破位","high":38451,"limit":39314,"floor":36500},{"code":"ETN","signal":"2025-09-12","start":"2025-09-15","end":"2025-10-10","days":20,"entry":37002,"exit":36908,"base":65964,"last":65302,"reason":"到期","high":36543,"limit":37310,"floor":36027},{"code":"ETN","signal":"2026-01-29","start":"2026-01-30","end":"2026-02-27","days":20,"entry":35086,"exit":37592,"base":69179,"last":68599,"reason":"到期","high":34960,"limit":35847,"floor":35984},{"code":"ETN","signal":"2026-04-08","start":"2026-04-09","end":"2026-05-06","days":20,"entry":38600,"exit":42139,"base":67484,"last":73383,"reason":"到期","high":38045,"limit":39447,"floor":40165},{"code":"ETN","signal":"2026-08-04","start":"2026-08-05","end":"2026-08-19","days":11,"entry":44520,"exit":43512,"base":77585,"last":77036,"reason":"破位","high":43876,"limit":45959,"floor":43430},{"code":"ETN","signal":"2026-09-21","start":"2026-09-22","end":"2026-10-15","days":18,"entry":43467,"exit":39512,"base":77403,"last":76625,"reason":"破位","high":43025,"limit":44579,"floor":42300}],"skipped":[["PLTR","2025-01-31"],["PLTR","2025-04-15"],["PLTR","2026-03-06"],["PLTR","2026-06-01"],["MMS","2026-01-05"],["TYL","2026-07-02"],["TYL","2026-07-07"],["SYK","2025-01-16"],["SYK","2025-01-17"],["SYK","2026-01-07"],["SYK","2026-07-27"],["SYK","2026-10-15"],["SYK","2026-10-16"],["SYK","2026-10-20"],["SYK","2026-10-22"],["SYK","2026-10-29"],["BSX","2025-01-07"],["BSX","2025-10-20"],["ISRG","2025-04-09"],["ISRG","2025-05-02"],["ISRG","2025-10-21"],["ISRG","2025-10-23"],["ISRG","2026-10-20"],["ABT","2025-01-21"],["ABT","2025-02-20"],["ABT","2025-06-12"],["ABT","2026-06-04"],["RMD","2026-01-12"],["DXCM","2025-01-16"],["DXCM","2025-01-22"],["DXCM","2026-01-06"],["DXCM","2026-01-12"],["DXCM","2026-07-13"],["PODD","2025-11-12"],["MDT","2025-07-10"],["MDT","2026-01-22"],["NVDA","2025-01-06"],["NVDA","2025-10-28"],["NVDA","2025-12-23"],["NVDA","2025-12-26"],["NVDA","2026-02-25"],["NVDA","2026-08-27"],["VRT","2025-01-21"],["VRT","2026-06-22"],["ETN","2025-01-21"],["ETN","2025-10-29"],["ETN","2026-01-16"],["ETN","2026-06-22"],["ETN","2026-08-03"]]}}</script>
+<script>
+const $=s=>document.querySelector(s),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const signed=(x,u='%')=>x==null?'—':(x>0?'+':'')+x.toFixed(2)+u,price=v=>'$'+(v/100).toFixed(2)
+const metric=(k,t)=>'<div><small>'+k+'</small><b>'+t+'</b></div>'
+const mean=(a,fn)=>a.length?a.reduce((s,v)=>s+fn(v),0)/a.length:null
+const direction=x=>x==null?'':x<0?'neg':'pos'
+const label=(k,t,x=null)=>'<span class="'+direction(x)+'"><small>'+k+'</small>'+t+'</span>'
+const percent=(n,d)=>d?(n/d*100).toFixed(1)+'%':'—'
+let data,forward=false,rows=[],limit=15
+function show(){
+ forward=location.hash==='#forward'
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.tab==='forward')===forward))
+ $('#yearBox').hidden=$('#costBox').hidden=forward
+ $('#statusBox').hidden=$('#periodBox').hidden=!forward
+ const stock=$('#ticker').value,cost=+$('#cost').value,year=$('#year').value,period=+$('#period').value,status=$('#status').value
+ const h=[0,1,5,20][period],x=data.replay
+ const skip=x.skipped.filter(([k,d])=>(!stock||stock===k)&&d.startsWith(year)).length
+ $('#intro').textContent=forward?'截至 '+data.at+'（北京） · 记录完整业务与价格判断。未到期不计为零。':x.start+' 至 '+x.lastSignal+' 的信号，行情截至 '+x.end+'。仅测试突破与退出规则，未使用今天的业务数据回推。'
+ rows=(forward?data.rows:x.trades).filter(r=>(!stock||stock===r.code)&&(forward?!status||r.state===status:r.signal.startsWith(year))).map(r=>{
+  const a=forward?r.points[0]:[r.start,r.entry,r.base],b=forward?r.points[period]:[r.end,r.exit,r.last]
+  const gain=a&&b?100*(b[1]/a[1]-1)-(forward?0:cost):null,spy=a&&b?100*(b[2]/a[2]-1):null
+  return {...r,a,b,gain,spy,excess:gain==null?null:gain-spy}
+ }).sort((a,b)=>(b.day||b.signal).localeCompare(a.day||a.signal)||a.code.localeCompare(b.code))
+ const valid=rows.filter(r=>r.gain!==null),n=valid.length,avg=mean(valid,r=>r.gain),bench=mean(valid,r=>r.spy),diff=mean(valid,r=>r.excess)
+ const vals=valid.map(r=>r.gain).sort((a,b)=>a-b),median=n?(vals[Math.floor(n/2)]+vals[Math.floor((n-1)/2)])/2:null
+ const bars=[[forward?'个股均值':'单笔净均值',avg],['同期 SPY',bench],['个股中位数',median]]
+ const max=Math.max(.01,...bars.map(a=>Math.abs(a[1])))
+ const chart=bars.map(([k,v])=>'<div>'+k+'<span><i class="'+(v<0?'loss':'')+'" style="'+(v<0?'right':'left')+':50%;width:'+Math.abs(v)/max*50+'%"></i></span><b class="'+direction(v)+'">'+signed(v)+'</b></div>').join('')
+ const desc=forward?'第 '+h+' 日仍有 '+(rows.length-n)+' 条未到期或缺价。':'另有 '+skip+' 次次日开盘超出区间，未计入交易。'
+ const notes=n?'<div class="gridReview"><div class="chartReview">'+chart+'</div><div><p>跑赢 SPY '+valid.filter(r=>r.excess>0).length+' / '+n+' 条。最差单条 '+signed(vals[0])+'。'+(!forward?'其中 '+valid.filter(r=>r.reason==='破位').length+' 笔因跌破退出线结束。':'')+'</p><p>'+desc+'</p></div></div>':'<p class="outcome">'+(!rows.length?'当前筛选没有记录，请调整标的或状态。':desc+'等有完整的起止价格后再计算表现。')+'</p>'
+ $('#metricsReview').innerHTML='<div class="statsReview">'+metric(forward?'已到期且有价':'模拟交易',forward?n+' / '+rows.length:n+' 笔')+metric(forward?'个股平均涨跌':'平均单笔净收益',signed(avg))+metric('平均超额 · 百分点',signed(diff,''))+metric('跑赢 SPY 比例',percent(valid.filter(r=>r.excess>0).length,n))+'</div>'+notes
+ $('#tableTitle').textContent=forward?'原始建议 · '+rows.length+' 条':'逐笔回放 · '+rows.length+' 笔'
+ $('#csv').disabled=!rows.length
+ limit=15;list()
+}
+function list(){
+ $('#rows').innerHTML=rows.slice(0,limit).map(r=>{
+ const desc=forward?safe(r.at+' 北京 · '+r.period+' · '+r.facts.join('，'))+'<br>收盘 '+price(r.close)+' · 前高 '+price(r.high)+' · 参考低点 '+price(r.low):'信号日 '+r.signal+' · 突破线 '+price(r.high)+' · 入场上限 '+price(r.limit)+' · 最终退出参考线 '+price(r.floor)
+ const detail=r.a?r.a[0]+'　'+price(r.a[1])+' / SPY '+price(r.a[2])+(r.b?'<br>'+r.b[0]+'　'+price(r.b[1])+' / SPY '+price(r.b[2]):'<br>等待到期价格'):'等待起算行情'
+ return '<details><summary><b>'+safe(r.code)+'</b>'+label(forward?'信号收盘日':'模拟入场日',r.day||r.start)+label(forward?'发布时状态':'退出方式',safe(r.state||r.reason+' · '+r.days+' 日'))+label(forward?'个股涨跌':'单笔净收益',signed(r.gain),r.gain)+label('超额 · 百分点',signed(r.excess,''),r.excess)+'</summary><p>'+desc+'<br>'+detail+'</p><a href="https://www.nasdaq.com/market-activity/stocks/'+encodeURIComponent(r.code.toLowerCase())+'/historical">核对日线 ↗</a>　<a href="trade.html#'+encodeURIComponent(r.code)+'">当前建议 →</a></details>'
+ }).join('')
+ $('#more').hidden=rows.length<=limit
+}
+$('#csv').onclick=()=>{
+ const data=[['代码','信号收盘日','状态或退出方式','起算日','起价','同期SPY起价','截止日','终价','同期SPY终价','个股收益%','SPY收益%','超额百分点','扣除成本%'],...rows.map(r=>[r.code,r.day||r.signal,r.state||r.reason,r.a?.[0],r.a?r.a[1]/100:null,r.a?r.a[2]/100:null,r.b?.[0],r.b?r.b[1]/100:null,r.b?r.b[2]/100:null,r.gain,r.spy,r.excess,forward?0:$('#cost').value])]
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=forward?'signals.csv':'simulation.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+async function init(){
+ data=$('#data-review')?JSON.parse($('#data-review').textContent):await (await fetch('review.json')).json()
+ for(const k of data.replay.universe)$('#ticker').add(new Option(k,k))
+ for(const k of new Set(data.rows.map(r=>r.state)))$('#status').add(new Option(k,k))
+ document.querySelectorAll('select').forEach(s=>s.onchange=show)
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>location.hash=b.dataset.tab)
+ $('#more').onclick=()=>{limit+=25;list()}
+ onhashchange=show;show()
+}
+init().catch(e=>{$('#intro').textContent='验证记录暂时无法加载，请检查网络。';console.error(e)})
+</script></html>
