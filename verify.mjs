@@ -57,6 +57,11 @@ const cg=read('public/compute.json').groups
 for(const [key,v] of Object.entries(cg)){
  if(!v.at)continue
  if(v.posts)assert.ok(v.physical<=v.total&&v.posts.length===v.physical)
+ if(v.cash){
+  assert.equal(v.cash.end,v.inventory.end)
+  assert.ok(v.cash.start<v.cash.end&&Number.isFinite(v.cash.now[4]))
+  for(const a of [v.cash.now,v.cash.prior])assert.ok(a.length===5&&a.every(n=>n===null||Number.isFinite(n)))
+ }
  if(v.prices)assert.ok(Object.values(v.prices).every(n=>n>0&&n<1000))
  if(v.ticker&&v.rows)assert.ok(v.rows.every(q=>q.val>0&&q.end<=q.filed))
  if(key==='akgpu')assert.ok(v.rows.every(r=>r.used>=0&&r.used<=r.qty))

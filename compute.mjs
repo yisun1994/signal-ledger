@@ -16,7 +16,8 @@ const plain=s=>s.replace(/<script[\s\S]*?<\/script>/ig,'').replace(/<style[\s\S]
 const trim=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,140)
 async function collect(k,fn,fast=false){
  const prev=before.groups[k]
- if(prev?.at?.startsWith(day)&&!fast&&!prev.failed&&!local){groups[k]=prev;return}
+ const needsCash=['proc','vertiv','eaton'].includes(k)&&prev?.cash===undefined
+ if(prev?.at?.startsWith(day)&&!fast&&!prev.failed&&!local&&!needsCash){groups[k]=prev;return}
  if(k==='spot'&&prev?.error==='HTTP 403'){groups[k]=prev;return}
  try{const v=await fn();groups[k]={...v,at:stamp,failed:false};console.log(k,'OK')}
  catch(e){const error=/^HTTP \d+$/.test(e.message)?e.message:'数据暂不可用';groups[k]={...prev,failed:true,error,attempt:stamp};console.log('::warning::'+k+' '+error)}
@@ -116,7 +117,21 @@ async function facts(key){
  else assert.ok(rows.length>=4&&rows[0].val>0)
  const revenue=quarters(facts[key==='proc'?'Revenues':'RevenueFromContractWithCustomerExcludingAssessedTax']?.units.USD||[]).find(v=>v.end===inventory?.end)
  const parts=['RawMaterials','WorkInProcess','FinishedGoods'].map(p=>[point('Inventory'+p+'NetOfReserves'),point('Inventory'+p)].find(x=>x&&x.end===inventory?.end)||null)
- return {ticker,id,url,tag,rows,inventory,revenue,parts,rpo:point('RevenueRemainingPerformanceObligation')}
+ let cash=null
+ if(['proc','vertiv','eaton'].includes(key)){
+  const tags=['IncreaseDecreaseInInventories','IncreaseDecreaseInAccountsReceivable','IncreaseDecreaseInAccountsPayable','IncreaseDecreaseInContractWithCustomerLiability','NetCashProvidedByUsedInOperatingActivities']
+  const factsFor=tag=>(facts[tag]?.units?.USD||[]).filter(v=>v.accn===inventory.accn&&v.start&&Number.isFinite(v.val))
+  const periods=factsFor(tags[4]),current=periods.filter(x=>x.end===inventory.end).sort((a,b)=>a.start.localeCompare(b.start))[0]
+  if(current){
+   const prior=periods.find(x=>Math.abs(diff(current.end,x.end)-365)<12&&Math.abs(diff(current.start,x.start)-365)<12)
+   const values=p=>tags.map((tag,i)=>{
+    const item=p&&factsFor(tag).find(v=>v.start===p.start&&v.end===p.end)
+    return item?item.val*(i<2?-1:1):null
+   })
+   cash={start:current.start,end:current.end,now:values(current),prior:values(prior)}
+  }
+ }
+ return {ticker,id,url,tag,rows,inventory,revenue,parts,cash,rpo:point('RevenueRemainingPerformanceObligation')}
 }
 async function release(k){
  const cik=filings[k],url='https://data.sec.gov/submissions/CIK'+cik.padStart(10,'0')+'.json'
