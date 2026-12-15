@@ -4,13 +4,20 @@
 
 每四小时由 GitHub Actions 执行，计划为北京时间每天 00:17 起，每隔 4 小时一次，实际时间受排队影响。页面打开时读取 feed.json，每 15 分钟在前台检查。来源时间、平台发现时间、计划时间独立展示。自选只保存在浏览器，导出 CSV 为已筛选的全部页。
 
+### [美股另类数据](https://yisun1994.github.io/signal-ledger/us.html)
+
+- 联邦合同。用 USAspending 交易及月度汇总交叉校验，按 UEI 限定收款主体，排除国防部授予的合同。显示以美分存储的净承诺与每期单独剔除最大正额合同的敏感性对比。选取至少滞后 35 天的三个完整月，和一年前同期比较。
+- 医疗器械。用 openFDA 510(k) SESE 记录比较六个月的准入数量和产品代码数，按申请人关键词分类。申报主体可能只代表公司部分业务。
+- 航空。TSA 安检人次以 364 天前为对照，统一星期组合，比较 7、28、56 天变化。
+- 联邦和 FDA 每日最多成功采集一次，TSA 每轮尝试；上游失败保留各自最近成功快照。GitHub Pages 版本历史保存快照，关注统计窗口及首次发现时间，未回测美股收益。运行 node us.mjs，复制 us.html 到 public，再运行 node verify.mjs。
+
 ### [信号验证与环评项目](https://yisun1994.github.io/signal-ledger/research.html)
 
 - 上线跟踪以首次收录时间为准，使用独立记录，不随主表滚动删除。A 股（含北交所）对照沪深 300，台湾上市及上柜统一对照台湾加权指数。T0 为收录日期后第一个基准交易日收盘，T+1、5、20、60 为后续交易日。股价和指数收盘价变化率之差为超额百分点。未到期、缺价不计入统计，不因停牌前后换日。未复权可能受公司行动影响，未扣交易成本，不是可实现的组合收益。
 - 历史回放为固定区间 2026-07-01 至 07-14 的公告索引样本，按展示日计算，同一公司同日只留第一条。使用现有企业库存在幸存者偏差。按样本平均，多项事件可能相关。未基于回放修改评分。运行 node seed.mjs 再运行 node replay.mjs 可在行情覆盖窗口内重算；原始匹配保存在 replay.json，计价结果存入 replay-scored.json。已完整计价的记录默认复用。
 - A 股行情取自东方财富和腾讯日线。台湾行情取自台湾证交所 MI_INDEX、MI_5MINS_HIST 与柜买中心 dailyQuotes。台股基准未按不同市场分别匹配，需注意板块差异。台股个股按收盘价抓取，不需要用户密钥。
 - 环评项目从生态环境部公示区公开表格提取，按项目名称、建设单位及公示网址去重，保留不同阶段。仅有受理、拟审查、拟审批等信息，不推断受益公司。失败时保留上一批并显示时间。
-- 本地检查顺序为 node collect.mjs、node projects.mjs、node track.mjs、node verify.mjs。部署还需将 research.html 与 replay-scored.json 一并放入 public 目录。自动采集和校验由 .github/workflows/refresh.yml 执行。
+- 本地检查顺序为 node collect.mjs、node projects.mjs、node track.mjs、node us.mjs、node verify.mjs。部署还需将 research.html 与 replay-scored.json 一并放入 public 目录。自动采集和校验由 .github/workflows/refresh.yml 执行。
 
 ### 数据与限制
 - 浙江公共资源交易平台工程候选栏目最近 64 项，全名匹配年度营收表和企业基本信息表交集。另有宁波市政集团的年报别名映射。排除被否决区域，报价为联合体时不将全部金额归给成员。未匹配不等于没有业务。平台可能拒绝云端访问，在本地使用 Node 24 运行 node collect.mjs --tenders-only 生成仅包含公开企业线索的 zhejiang-latest.json，提交 main 后触发刷新。24 小时内可用的本地快照优先，过期尝试云端，失败则显示上次成功时间。个人投标信息不入库。

@@ -39,3 +39,16 @@ for(const r of [...t.rows,...h.rows]){
 }
 assert.ok(eco.rows.every(r=>r.url.startsWith('https://www.mee.gov.cn/ywdt/gsgg/gongshi/')))
 console.log('Verified',t.rows.length,'forward,',h.rows.length,'replayed,',eco.rows.length,'EIA')
+new Function(readFileSync('us.html','utf8').split('<script>')[1].split('</script>')[0])
+const us=read('public/us.json')
+for (const [k,v] of Object.entries(us.groups)){
+ if(!v.at)continue
+ if(k==='air')assert.ok(v.windows.length===3&&v.windows.every(w=>w.now>0&&w.prior>0))
+ else if(k==='med')for(const x of v.rows)for(const s of x.stats)assert.equal(s.count,new Set(s.records.map(a=>a.key)).size)
+ else for(const s of v.stats){
+  assert.equal(s.net,s.awards.reduce((sum,x)=>sum+x.net,0))
+  assert.equal(s.remaining,s.net-Math.max(0,...s.awards.map(a=>a.net)))
+  assert.ok(s.awards.every(x=>!/^Department of (Defense|War)/i.test(x.agency)))
+ }
+}
+console.log('US snapshot checked',us.at)
