@@ -1,12 +1,18 @@
 import {read,stamp,day,wait} from './market.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-const path='public/compute.json',before=read(path,read('compute-seed.json',{groups:{},history:[]})),groups={},local=process.argv.includes('--fixtures')
+const path='public/compute.json',seed=read('compute-seed.json',{groups:{},history:[]}),before=read(path,seed),groups={},local=process.argv.includes('--fixtures')
+function restoreCash(prev,source){
+ if(!prev||prev.cash!==undefined||!source?.cash)return
+ if(prev.id===source.id&&prev.inventory?.accn===source.inventory.accn&&prev.inventory.end===source.cash.end&&prev.inventory.val===source.inventory.val)
+  prev.cash={...source.cash,sourceAt:source.at}
+}
+for(const key of ['vertiv','proc','eaton'])restoreCash(before.groups[key],seed.groups[key])
 async function get(key,url,html=false){
  let s
  if(local)s=readFileSync('../ai-'+key,'utf8')
  else{
- const r=await fetch(url,{signal:AbortSignal.timeout(28000),headers:url.includes('sec.gov/')?{'User-Agent':'SignalLedger public research (github.com/yisun1994/signal-ledger)'}:{}})
+ const r=await fetch(url,{signal:AbortSignal.timeout(28000),headers:url.includes('sec.gov/')?{'User-Agent':process.env.SEC_USER_AGENT||'SignalLedger public research (github.com/yisun1994/signal-ledger)'}:{}})
  if(!r.ok)throw Error('HTTP '+r.status)
  s=await r.text()
  }
@@ -16,6 +22,7 @@ const plain=s=>s.replace(/<script[\s\S]*?<\/script>/ig,'').replace(/<style[\s\S]
 const trim=v=>String(v||'').replace(/\s+/g,' ').trim().slice(0,140)
 async function collect(k,fn,fast=false){
  const prev=before.groups[k]
+ if(!fast&&!local&&prev?.attempt?.startsWith(day)&&prev.error==='HTTP 403'){groups[k]=prev;return}
  const needsCash=['proc','vertiv','eaton'].includes(k)&&prev?.cash===undefined
  if(prev?.at?.startsWith(day)&&!fast&&!prev.failed&&!local&&!needsCash){groups[k]=prev;return}
  if(k==='spot'&&prev?.error==='HTTP 403'){groups[k]=prev;return}

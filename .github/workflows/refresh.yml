@@ -35,7 +35,12 @@ jobs:
           node projects.mjs
           node track.mjs
           node us.mjs
-          node compute.mjs
+      - name: Update compute watch
+        env:
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+        run: node compute.mjs
+      - name: Prepare and verify the site
+        run: |
           cp compute.html us.html research.html replay-scored.json index.html README.md firms.json.gz public/
           if test -f archive.html; then cp archive.html public/; fi
           if test -f verify.mjs; then node verify.mjs; fi
