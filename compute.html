@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 算力产业链 · 异动手记</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--ink:#152c49;--sub:#536a83;--line:#dce5ee;--blue:#234bc4;background:#f0f4f9;color:var(--ink);font:15px/1.72 "Microsoft YaHei",sans-serif}
+main,header div{width:min(1140px,93%);margin:auto}header{background:#142b47;color:white}header div,nav,.between,.switch,.tray{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header div{min-height:63px}header b{font-size:20px;letter-spacing:1px}header span{font:13px Consolas,monospace;color:#aac5ec}header a{margin-left:auto;color:white}
+h1{font-size:30px;margin:24px 0 0}h2{font-size:22px;margin:0 0 5px}h3{font-size:17px;margin:10px 0 3px}p{margin:3px 0 13px;color:var(--sub)}small,.small,footer{font-size:13px;color:var(--sub)}a{color:var(--blue);text-underline-offset:4px}button{cursor:pointer;border:1px solid #ced8e6;border-radius:7px;background:white;padding:7px 14px;font:inherit;font-size:14px;color:var(--ink)}button:hover{border-color:var(--blue)}:focus-visible{outline:3px solid #df8b2e}.on{background:var(--blue);color:white;border-color:var(--blue)}
+nav{margin:18px 0}nav button{flex:1;text-align:left;padding:14px 18px;font-size:16px;font-weight:600}nav button span{display:block;font:13px Consolas,monospace;margin-bottom:4px;opacity:.82}
+.card,.hero{border-radius:13px;background:white;padding:22px 25px;border:1px solid var(--line);margin:16px 0;overflow:hidden}.hero{background:#193452;color:white}.hero p,.hero small{color:#d3e0f3}.hero b{font:600 28px Consolas,monospace;display:block;margin:6px 0}.tray{gap:20px;border-top:1px solid #406081;padding-top:13px}.tray>div{flex:1;min-width:180px}.between{justify-content:space-between}.switch{gap:5px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}td,th{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--sub);font-weight:500;font-size:13px}tr:last-child td{border-bottom:none}tbody tr:hover{background:#f2f6fd}.wrap{white-space:normal;min-width:220px;max-width:380px;font-size:13px;overflow-wrap:anywhere}td button{padding:3px 9px}td small{display:block}.up{color:#057167}.down{color:#a84420}.note{padding:13px 16px;background:#e3edf9;border-left:3px solid #2852c6;color:#304d72;margin:14px 0}.track{height:16px;background:linear-gradient(to right,#edf2f9 49.8%,#87a1be 49.8% 50.2%,#edf2f9 50.2%);position:relative}.track i{position:absolute;background:#007d71;height:100%}.track i.loss{background:#c4663d}.plot{display:grid;grid-template-columns:88px 1fr 88px;align-items:center;gap:10px;margin:16px 0}.plot b{text-align:right;font:600 16px Consolas,monospace}.section{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}details{margin:10px 0}summary{cursor:pointer;color:#234bc4}footer{padding:13px 0 30px}.badge{color:#a84420;background:#fff0df;padding:4px 8px;font-size:12px;border-radius:6px}.status{font-size:13px;color:var(--sub)}
+@media(max-width:720px){h1{font-size:24px}h2{font-size:19px}.hero,.card{padding:15px}.tray{gap:8px}.tray>div{min-width:110px}.hero b{font-size:21px}nav{gap:5px}nav button{padding:10px 7px;font-size:13px;white-space:nowrap;text-align:center}nav button span{font-size:11px}td,th{padding:8px 6px;font-size:13px}.plot{grid-template-columns:60px 1fr 72px;gap:7px}.plot b{font-size:14px}.switch button{padding:6px 9px}header span{display:none}}
+.hero a{color:#bde4ff}td small{font-size:12px}.mini{display:flex;align-items:center;gap:7px;min-width:125px}.rail{display:flex;width:84px;height:7px;background:#dce7ef;border-radius:2px;overflow:hidden}.rail i{background:#167c78}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two section{margin:0}.intro{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}.intro a{margin-top:18px}.plot{grid-template-columns:85px 1fr 105px}.legend{display:flex;gap:14px;flex-wrap:wrap}.legend span:before{content:"";display:inline-block;width:10px;height:10px;background:#234bc4;margin-right:6px}.legend span+span:before{background:#92b5e7}.capbars{display:flex;align-items:end;gap:10px;height:158px}.capbars>div{flex:1;display:flex;align-items:end;justify-content:center;height:100%;gap:3px}.capbars i{display:block;background:#234bc4;width:30%;max-width:42px}.capbars i:first-child{background:#92b5e7}.caplabel{display:flex;gap:10px;border-top:1px solid #dce5ef;padding-top:6px}.caplabel span{flex:1;text-align:center;font-size:13px}details+details{border-top:1px solid #edf1fa;padding-top:7px}td,th{font-size:14px}nav{display:grid;grid-template-columns:repeat(4,1fr)}@media(max-width:720px){nav{grid-template-columns:repeat(2,1fr)}.two{display:block}.two section{margin:12px 0}.intro a{margin:4px 0}.capbars{height:115px}.plot{grid-template-columns:58px 1fr 84px}.plot b{font-size:13px}.tray>div{min-width:44%}td,th{font-size:13px}}</style>
+<header><div><b>异动手记</b><span>/ COMPUTE WATCH</span><a href="index.html">← 返回观察台</a></div></header>
+<main><div class="intro"><h1>AI 算力产业链</h1><a href="us.html">更多美股数据 →</a></div>
+<p>从设备商备货、云厂商支出、GPU 租赁到机房交付，分开看需求与供给。</p>
+<nav><button data-mode="stocks"><span>01 / SUPPLIERS</span>设备商库存</button><button data-mode="capex"><span>02 / CAPEX</span>云厂商支出</button><button data-mode="gpu"><span>03 / GPU</span>租金与分配</button><button data-mode="power"><span>04 / BUILDOUT</span>电力与建设</button></nav>
+<div class="between"><div id="status" class="status"></div><button id="csv" disabled>导出当前数据</button></div><div id="content">读取快照…</div>
+<footer>采集时间为北京时间，报告期按各公司披露。企业数据涉及非 AI 业务，指标未经收益回测。<br><a href="compute.json">原始快照</a>　<a href="https://github.com/yisun1994/signal-ledger/commits/gh-pages/compute.json">版本历史</a>　<a href="https://github.com/yisun1994/signal-ledger/actions/workflows/refresh.yml">更新记录</a></footer></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const pct=(a,b)=>b>0?(a/b-1)*100:null,p=n=>n==null?'基数不足':(n>0?'+':'')+n.toFixed(1)+'%',money=n=>(n/1e8).toFixed(2),int=n=>n.toLocaleString('en-US'),periods=v=>v.periods.map(w=>w.join(' 至 ')).join('　对比　')
+const card=s=>'<section class="card">'+s+'</section>'
+const kpi=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
+const hero=(title,desc,values)=>'<div class="hero"><h2>'+title+'</h2><p>'+desc+'</p><div class="tray">'+values.join('')+'</div></div>'
+const table=(head,body)=>'<div class="scroll"><table><thead><tr>'+head.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+body.join('')+'</tbody></table></div>'
+const cell=n=>'<td class="'+(n==null?'':n>=0?'up':'down')+'">'+p(n)+'</td>'
+const plot=rows=>{const max=Math.max(1,...rows.map(r=>Math.abs(r[1]||0)));return rows.map(([k,n])=>'<div class="plot"><span>'+k+'</span><div class="track"><i class="'+(n<0?'loss':'')+'" style="'+(n<0?'right':'left')+':50%;width:'+Math.abs(n||0)*50/max+'%"></i></div><b>'+p(n)+'</b></div>').join('')}
+const status=v=>v?.at?'上次成功 '+esc(v.at)+(v.failed?' <span class="badge">本轮失败，沿用旧值</span>':''):'没有有效记录'
+
+let db,g,mode,exportRows=[],chosen='proc',buyer='msft'
+const bn=v=>Number.isFinite(v)?(v/1e8).toFixed(2):'—',yoy=x=>x?pct(x.val,x.year):null
+const link=(url,label)=>/^https:\/\//.test(url)?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>':''
+const stamp=x=>'<small>'+(x.failed?'沿用旧值 · ':'')+esc(x.at||'暂无')+'</small>'
+const bar=n=>'<div class="mini"><span class="rail"><i style="width:'+Math.min(100,n)+'%"></i></span>'+n.toFixed(1)+'%</div>'
+const filing=(r,a)=>{let num=a.replaceAll('-','');return 'https://www.sec.gov/Archives/edgar/data/'+r.id+'/'+num+'/'+a+'-index.html'}
+const btn=(k,name,key)=>'<button data-key="'+k+'" class="'+(k===key?'on':'')+'">'+name+'</button>'
+function stocks(){
+ const keys=['proc','vertiv','eaton'].filter(k=>g[k]?.inventory&&g[k]?.revenue)
+ if(!keys.length)return '暂无可比报表。'
+ if(!keys.includes(chosen))chosen=keys[0]
+ const r=g[chosen],a=r.inventory,b=r.revenue,delta=yoy(a)-yoy(b)
+ const names=['原材料','在制品','产成品']
+ exportRows=[['股票','报告日','指标','期末或本季美元','上年同期美元','变化%'],...keys.flatMap(k=>[g[k].revenue,g[k].inventory,...g[k].parts].map((x,i)=>[g[k].ticker,x?.end,['单季收入','库存',...names][i],x?.val,x?.year,yoy(x)]))]
+ return hero(r.ticker+' · 库存增速与销售能否匹配？','报告期末 '+a.end+'　·　期末库存对比单季收入，各自与上年同期比较。',[kpi('总库存同比',p(yoy(a))),kpi('单季营收同比',p(yoy(b))),kpi('库存增速减营收增速',(delta>0?'+':'')+delta.toFixed(1)+' 个百分点')])+
+ card('<h2>设备商对照</h2><p>选择股票查看库存构成。金额单位为亿美元。</p>'+table(['公司','报告期末','库存','库存同比','营收同比','产成品同比','申报文件'],keys.map(k=>{let x=g[k];return '<tr><td>'+btn(k,x.ticker,chosen)+'</td><td>'+x.inventory.end+'</td><td>'+bn(x.inventory.val)+'</td>'+cell(yoy(x.inventory))+cell(yoy(x.revenue))+cell(yoy(x.parts[2]))+'<td>'+link(filing(x,x.inventory.accn),'SEC')+'</td></tr>'}))+
+ '<div class="note">原材料增长可以来自提前锁货，产成品增长可能反映交付或验收变慢。若产成品连续快于销售，再查应收款、毛利率和经营现金流。并购也会改变库存口径。</div>')+
+ card('<div class="between"><h2>'+r.ticker+' · 哪个环节在增加库存？</h2>'+stamp(r)+'</div>'+plot(names.map((n,i)=>[n,yoy(r.parts[i])]))+table(['类别','本期 · 亿美元','去年同期','同比'],r.parts.map((v,i)=>'<tr><td>'+names[i]+'</td><td>'+bn(v?.val)+'</td><td>'+bn(v?.year)+'</td>'+cell(yoy(v))+'</tr>')))+
+ '<div class="two">'+['etn','vrt'].map(k=>{let x=g[k],v=x.metrics;if(!v)return card('暂无数据');return card('<h3>'+k.toUpperCase()+' · '+x.filed+'</h3><p>'+(k==='etn'?'电气业务在手订单同比 '+p(v.backlog)+'，滚动十二个月订单销售比 '+v.ratio+'。覆盖多种电气终端市场。':'销售额同比 '+p(v.growth)+'，其中有机增长 '+p(v.organic)+'。核对并购及交付的贡献。')+'</p>'+link(x.url,'业绩公告')+'　'+stamp(x))}).join('')+'</div>'
+}
+function capex(){
+ const keys=['msft','goog','amzn','meta','crwv','oracle'].filter(k=>g[k]?.rows?.length)
+ const big=['msft','goog','amzn','meta'],q=big.every(k=>g[k]?.rows?.length)?g.msft.rows.find(r=>big.every(k=>g[k].rows.some(t=>t.end===r.end&&t.year>0))):null
+ if(!keys.length)return '暂无可用数据。'
+ if(!keys.includes(buyer))buyer=keys[0]
+ let header=''
+ if(q){
+ const total=id=>big.reduce((s,k)=>s+g[k].rows.find(t=>t.end===q.end)[id],0)
+ header=hero('四家大型科技公司 · 共同报告期','MSFT、GOOG、AMZN、META · 截至 '+q.end+' 的三个月。公司整体资产购置现金支出，包含非 AI 项目。',[kpi('本季 · 亿美元',bn(total('val'))),kpi('去年同期 · 亿美元',bn(total('year'))),kpi('同比',p(pct(total('val'),total('year'))))])}
+ const x=g[buyer],arr=x.rows.slice().reverse(),max=Math.max(...arr.flatMap(v=>[v.val,v.year||0]))
+ exportRows=[['代码','季度末','资产支出美元','去年同期美元','同比%','申报日期','SEC 科目','披露'],...keys.flatMap(k=>g[k].rows.map(r=>[g[k].ticker,r.end,r.val,r.year,yoy(r),r.filed,g[k].tag,filing(g[k],r.accn)]))]
+ return header+card('<h2>最新单季支出 · 亿美元</h2>'+table(['公司','季度末','本期','去年同期','同比','申报日'],keys.map(k=>{const a=g[k],r=a.rows[0];return '<tr><td>'+btn(k,a.ticker,buyer)+'</td><td>'+r.end+'</td><td>'+bn(r.val)+'</td><td>'+bn(r.year)+'</td>'+cell(yoy(r))+'<td>'+link(filing(a,r.accn),r.filed)+'</td></tr>'}))+
+ '<p class="small">优先使用单季值，否则用财年累计减同财年前一季累计。AMZN 使用购买生产性资产现金支出，其余使用购买固定资产现金支出。ORCL 财季不同。融资租赁等非现金新增资产可能未计入。</p>')+
+ card('<div class="between"><h2>'+x.ticker+' · 最近六季</h2><div class="legend"><span>本季</span><span>去年同期</span></div></div><div class="capbars">'+arr.map(v=>'<div><i style="height:'+100*(v.year||0)/max+'%"></i><i style="height:'+100*v.val/max+'%"></i></div>').join('')+'</div><div class="caplabel">'+arr.map(v=>'<span>'+v.end.slice(2,7)+'</span>').join('')+'</div><details><summary>季度数据与来源</summary>'+table(['季末','支出','去年同期','申报文件'],x.rows.map(v=>'<tr><td>'+v.end+'</td><td>'+bn(v.val)+'</td><td>'+bn(v.year)+'</td><td>'+link(filing(x,v.accn),'本期')+' '+(v.minus?link(filing(x,v.minus),'扣除累计'):'直接披露')+'</td></tr>'))+link(x.url,'SEC Company Facts')+'　'+stamp(x)+'</details>')
+}
+function ago(k){
+ const target=new Date(Date.parse(db.at.slice(0,10))-7*864e5).toISOString().slice(0,10)
+ return db.history.find(x=>x.at.startsWith(target))?.values[k]
+}
+function gpu(){
+ const a=g.akgpu,v=g.spot
+ const rows=['runpod','nebius'].flatMap(k=>Object.entries(g[k].prices||{}).map(([chip,usd])=>({k,chip,usd,prev:ago(k+' '+chip)})))
+ const list=a.rows||[]
+ exportRows=[['来源','型号','指标','值','7天前','采集时间'],...rows.map(r=>[r.k,r.chip,'美元/GPU小时',r.usd,r.prev,g[r.k].at]),...list.flatMap(r=>['used','qty'].map(k=>['Akash',r.name,k,r[k],ago(r.name+' '+k),a.at])),...(v.rows||[]).map(r=>['Nebius',r.region+' '+r.name,'周均现货价',...r.values,v.at])]
+ const summary=list.filter(r=>/^(H100|B300|A100).*80Gi|^B300/.test(r.name))
+ return hero('GPU 供应样本 · Akash','已分配 / 可分配。分配率不等同于实际算力利用率，也不代表全球市场。',summary.slice(0,4).map(r=>kpi(esc(r.name),r.used+' / '+r.qty)))+
+ card('<div class="between"><h2>GPU 分配情况</h2>'+stamp(a)+'</div>'+table(['规格','已分配','未分配差额','分配率','7 天前'],list.map(r=>{let n=ago(r.name+' qty');return '<tr><td>'+esc(r.name)+'</td><td>'+r.used+'</td><td>'+(r.qty-r.used)+'</td><td>'+bar(100*r.used/r.qty)+'</td><td>'+(n?(100*ago(r.name+' used')/n).toFixed(1)+'%':'—')+'</td></tr>'}))+'<p class="small">'+link(a.url,'Akash 网络样本')+' · 未分配差额不保证可以立即租用。小样本满配时要同时观察总供给是否下降。</p>')+
+ card('<h2>按需挂牌价 · 美元 / GPU 小时</h2>'+table(['来源','规格','本期','7 天前','变化','采集时间'],rows.map(r=>'<tr><td>'+link(g[r.k].url,r.k==='runpod'?'Runpod':'Nebius')+'</td><td>'+esc(r.k==='nebius'?'HGX '+r.chip:r.chip)+'</td><td>$'+r.usd.toFixed(2)+'</td><td>'+(r.prev?'$'+r.prev.toFixed(2):'—')+'</td>'+cell(pct(r.usd,r.prev))+'<td>'+stamp(g[r.k])+'</td></tr>'))+
+ '<div class="note">只在同一供应商、同一规格内看变化。CPU、内存和服务条款有差异。挂牌价与上方分配量来自不同平台，不作供需比或成交价格推断。</div>')+
+ card('<h2>Nebius 可抢占实例 · 现货价</h2>'+(v.rows?.length?'<p>截至 '+v.until+'（UTC，不含当日），按每周 168 个完整小时均值比较。</p>'+table(['平台','地区','本周均价','上周均价','变化'],v.rows.map(r=>'<tr><td>'+esc(r.name)+'</td><td>'+esc(r.region)+'</td><td>'+r.values[0].toFixed(2)+'</td><td>'+r.values[1].toFixed(2)+'</td>'+cell(pct(...r.values))+'</tr>'))+stamp(v):'<p>现货接口不可用（'+esc(v.error)+'），不以挂牌价代替。</p>')+link('https://nebius.com/spot-prices','查看官方价格')+'　'+link('https://docs.nebius.com/signup-billing/spot-prices','接口说明'))
+}
+function power(){
+ const a=g.aep,b=g.build,stats=b.stats||[],m=a.metrics,labels={'Under Construction':'在建',Completed:'已完工',Pending:'待定',Planned:'规划中'}
+ const roles=['crjob','nebjob','lambda','crusoe'].map(k=>({...g[k],k})).filter(x=>x.posts)
+ exportRows=[['来源','指标','数量','7 天前','数据日期'],['AEP','当季新增协议负荷 GW',m?.added,'',a.filed],['AEP','至 '+m?.year+' 年预计增量 GW',m?.goal,'',a.filed],...stats.map(s=>['PWC',s.name,s.count,ago(s.name),b.at]),...roles.map(r=>[r.ticker,'基础设施岗位',r.physical,ago(r.k),r.at])]
+ return (m?hero('AEP · 大型客户负荷协议','披露日 '+a.filed+'。包括签署电力服务协议或协议函的大型客户，涵盖非 AI 用电。',[kpi('当季新增签约负荷',m.added+' GW'),kpi('预计至 '+m.year+' 年的增量合同负荷',m.goal+' GW')])+link(a.url,'AEP 业绩公告')+'　'+stamp(a):'')+
+ card('<div class="between"><h2>弗吉尼亚州 · 威廉王子县</h2>'+stamp(b)+'</div><p>数据中心楼栋状态。最新记录编辑日期 '+esc(b.last)+'。同一园区可能有多栋建筑。</p>'+
+ table(['状态','楼栋','7 天前','许可状态 Issued','已知面积 · 万平方英尺','面积有效记录'],stats.map(r=>'<tr><td>'+esc(labels[r.name]||r.name)+'</td><td>'+r.count+'</td><td>'+(ago(r.name)??'—')+'</td><td>'+r.issued+'</td><td>'+(r.area/10000).toFixed(1)+'</td><td>'+r.known+'/'+r.count+'</td></tr>'))+
+ '<p class="small">'+link(b.source,'县政府建设图层')+' · 完工项目可能已转为 Finaled 等其他许可状态。只合计已填写的正面积。完工不代表已通电。该县样本不能与 AEP 合约一一对应。</p>')+
+ card('<h2>机房与电气岗位</h2><p>企业全球招聘页，按职位 ID 去重。统计标题中出现数据中心、关键设施、电力交付、调试、液冷等英文关键词的在招职位。</p>'+
+ table(['企业','匹配职位','7 天前','全部职位','占比','采集时间'],roles.map(r=>'<tr><td>'+link(r.url,r.ticker)+'</td><td>'+r.physical+'</td><td>'+(ago(r.k)??'—')+'</td><td>'+r.total+'</td><td>'+bar(100*r.physical/r.total)+'</td><td>'+stamp(r)+'</td></tr>'))+
+ roles.map(r=>'<details><summary>'+esc(r.ticker)+' · 核对 '+r.physical+' 条岗位</summary>'+r.posts.map(p=>link(p.url,p.title)).join('<br>')+'</details>').join('')+
+ '<div class="note">招聘包含替补和长期挂岗，不等同于净增人员。优先核查电力协议、开工和调试岗位是否连续同步增加。</div>')
+}
+function show(){
+ if(!g)return
+ mode=location.hash.slice(1)
+ if(!['stocks','capex','gpu','power'].includes(mode))mode='stocks'
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode))
+ const failures=Object.entries(g).filter(([k,v])=>v.failed)
+ $('#status').textContent='运行 '+db.at+' · 已积累 '+db.history.length+' 天快照'+(failures.length?' · 异常来源 '+failures.map(([k])=>k==='spot'?'Nebius 现货':k).join('、'):'')
+ $('#content').innerHTML=({stocks,capex,gpu,power})[mode]()+'<p class="small">7 天前使用同一自然日最后可用快照。缺数据时显示横线。最新运行时间不等于各来源的披露时间。</p>'
+ $('#csv').disabled=!exportRows.length
+}
+document.onclick=e=>{const b=e.target.closest('button');if(b?.dataset.mode)location.hash=b.dataset.mode;if(b?.dataset.key){if(mode==='stocks')chosen=b.dataset.key;else buyer=b.dataset.key;show()}}
+$('#csv').onclick=()=>{
+ const cell=v=>'"'+(typeof v==='string'&&/^\s*[+=@-]/.test(v)?"'":"")+String(v??'').replaceAll('"','""')+'"'
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+exportRows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='compute-'+mode+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+onhashchange=show
+fetch('compute.json',{cache:'no-store'}).then(r=>r.json()).then(v=>{db=v;g=v.groups;show()}).catch(()=>{$('#content').textContent='暂时无法读取快照，请稍后刷新。'})
+</script></html>
