@@ -25,7 +25,7 @@ p{margin:6px 0;color:var(--sub)}h2,h3{margin:0}
 .planlist b{font-size:16px;overflow-wrap:anywhere}
 .pill{font-size:14px;padding:3px 9px;border-radius:6px;color:#425b63;background:#edf2f3;white-space:nowrap}
 [data-state=防守],[data-state=回避]{color:#993d19;background:#fff0e1}
-[data-state=待突破],[data-state=试仓候选]{color:#006454;background:#d8f3e9}
+[data-state=待突破],[data-state=模拟候选]{color:#006454;background:#d8f3e9}
 .sheet{overflow:hidden}
 .thesis{background:var(--deep);color:white;padding:22px 26px}
 .thesis h2{font-size:24px}
@@ -79,11 +79,13 @@ summary{cursor:pointer;font-weight:600}
 .book{padding:12px 16px}
 .planfoot{gap:12px 18px}
 }
+.recap{display:flex;gap:6px 18px;flex-wrap:wrap;align-items:center;padding:13px 16px;margin:0 0 18px;background:#fff4e4;color:#77451c;font-size:15px;border-radius:9px}.recap span{flex:1 1 440px}.recap a{font-weight:600}
 </style>
 <body class="page-trade"><header><div class="mast"><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 29V20M13 29V14M22 29V19M31 29V11" stroke="#7cd9cd" stroke-width="4"/><path d="M2 14L13 6L22 11L31 4" fill="none" stroke="white" stroke-width="2.5"/><circle cx="31" cy="4" r="3" fill="#ffca71"/></svg>异动手记</a><div class="sections" role="navigation" aria-label="主导航"><a href="index.html">观察台</a><a href="research.html">信号验证</a><a href="us.html">美股数据</a><a href="compute.html">AI 算力</a><a href="trade.html" aria-current="page">交易建议</a></div></div></header>
 <main>
-<div class="headline"><div><h1>交易建议</h1><p>日线多头策略 · 1–20 个交易日 · 未回测</p></div>
+<div class="headline"><div><h1>交易建议</h1><p>日线多头策略 · 1–20 个交易日 · 模拟观察</p></div>
 <div class="controls" aria-label="持仓状态"><button data-held="0" aria-pressed="true">我尚未买入</button><button data-held="1" aria-pressed="false">我已持有</button></div></div>
+<div class="recap"><span>价格规则回放 · 119 笔模拟，按 0.2% 成本平均落后 SPY <b>1.65 个百分点</b>。完整策略仍待验证。</span><a href="review.html">逐笔回放 →</a><a href="review.html#forward">发布后跟踪 →</a></div>
 <div class="toolsTrade"><input id="query" type="search" aria-label="搜索公司" placeholder="搜索代码、公司或事件"><select id="market" aria-label="市场"><option>美股</option><option>A 股</option><option>台股</option><option>全部市场</option></select><select id="filter" aria-label="策略状态"><option value="">全部状态</option></select><small id="count" aria-live="polite"></small></div>
 <select id="choose" aria-label="选取交易计划"></select>
 <div id="desk" class="desk"><div id="list" class="planlist" aria-label="标的列表"></div><section id="plan" class="sheet">正在读取快照…</section></div>
@@ -92,7 +94,7 @@ summary{cursor:pointer;font-weight:600}
 <p>美股以公司级信号决定观察方向。两种联邦净承诺口径、器械准入数量与覆盖面、设备商产成品和收入分别使用不同规则。宏观客流、行业投资总额和 GPU 报价不直接归因到单只股票。A 股和台股仅根据采集事件给出核查与风险提示。</p>
 <p>价格取 Nasdaq 美元日线。每次复核比较最新收盘与此前 20 个交易日最高价、此前 10 日最低价。仅当业务规则为正且收盘高于前高时才考虑试仓。如果高出前高超过一个平均真实波幅，暂缓追价。波幅为近 14 日每日最高价与前收的较大值减最低价与前收的较小值，再取算术平均。参考线每日滚动，持仓后不要随滚动低点下调原退出线。</p>
 <p>纽约时间 18 点后才使用当天收盘。休市、停牌或数据延迟时可能显示待更新。行情或业务数据失败、采集超过 36 小时、业务期末距今超过 120 天时暂停美股试仓判断。快照重新打开时检查时效。公司行动、拆股、财报日和流动性须另行确认。</p>
-<p>参数为研究假设，尚未回测，无法据此估算胜率、目标价或预期收益。未读取账户、成本或风险承受能力，不接券商。先确认估值、现金需求和组合集中度，不使用杠杆。单笔损失可能超过预算。<a href="https://www.finra.org/sites/default/files/2021-03/Regulatory-Notice-21-12.pdf#page=5" target="_blank" rel="noopener">FINRA 风险说明 ↗</a></p></details>
+<p>完整策略尚未验证，历史回放只覆盖价格规则，无法据此估算胜率、目标价或预期收益。未读取账户、成本或风险承受能力，不接券商。先确认估值、现金需求和组合集中度，不使用杠杆。单笔损失可能超过预算。<a href="https://www.finra.org/sites/default/files/2021-03/Regulatory-Notice-21-12.pdf#page=5" target="_blank" rel="noopener">FINRA 风险说明 ↗</a></p></details>
 <div class="ruleinfo"><span id="time"></span><a href="trade.json">计划数据</a><a href="quotes.json">日线原始值（美分）</a></div>
 <footer>只展示符合本平台采集规则的样本。不同公司、业务期间和采集时间可能不同，信号不代表市场尚未定价。</footer>
 </main>
@@ -100,7 +102,7 @@ summary{cursor:pointer;font-weight:600}
 const $=s=>document.querySelector(s)
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const cash=n=>'$'+(n/100).toFixed(2)
-const states=['试仓候选','待突破','防守','回避','不追高','观察','待核实']
+const states=['模拟候选','待突破','防守','回避','不追高','观察','待核实']
 const timeCN=s=>Date.parse(String(s).replace(' ','T')+'+08:00')
 function decide(r,now){
  const age=now-timeCN(r.at),us=r.market==='美股',q=r.q
@@ -113,7 +115,7 @@ function decide(r,now){
  if(r.bias<0)return '回避'
  if(!r.bias)return '观察'
  if(q.close<=q.high)return '待突破'
- return q.close>q.limit?'不追高':'试仓候选'
+ return q.close>q.limit?'不追高':'模拟候选'
 }
 function size(entry,floor,risk,cap){
  if(![entry,floor,risk,cap].every(n=>Number.isSafeInteger(n)&&n>0)||entry<=floor)return null
@@ -126,9 +128,9 @@ function link(url,label){
 function render(){
  const term=$('#query').value.trim().toLowerCase(),market=$('#market').value,f=$('#filter').value,now=Date.now()
  shown=db.rows.map(r=>({...r,state:decide(r,now)})).filter(r=>(market==='全部市场'||market===r.market)&&(!f||f===r.state)&&[r.code,r.name,r.type,...r.facts].join(' ').toLowerCase().includes(term))
- const order=held?['防守','回避','待核实','不追高','观察','待突破','试仓候选']:states
+ const order=held?['防守','回避','待核实','不追高','观察','待突破','模拟候选']:states
  shown.sort((a,b)=>order.indexOf(a.state)-order.indexOf(b.state))
- $('#count').textContent=shown.length+' 条记录 · '+shown.filter(r=>r.state==='试仓候选').length+' 条满足试仓规则'
+ $('#count').textContent=shown.length+' 条记录 · '+shown.filter(r=>r.state==='模拟候选').length+' 条模拟候选'
  $('#empty').hidden=!!shown.length;$('#desk').hidden=$('#choose').hidden=!shown.length
  if(!shown.length){$('#plan').replaceChildren();return}
  const first=shown.find(r=>r.id===current)||shown[0]
@@ -147,23 +149,23 @@ function display(r){
  '观察':['暂不开仓，等待业务证据确认。','暂不加仓。原有逻辑成立且未触及退出条件时继续观察。'],
  '待突破':['业务信号偏强，等待收盘突破前高。','若原逻辑仍成立，可继续持有观察。突破前不加仓。'],
  '不追高':['突破幅度已超过一个平均真实波幅，放弃追价。','不追涨加仓。复核仓位是否超限，保留原退出纪律。'],
- '试仓候选':['业务与收盘条件均满足。估值、流动性和风险预算通过后，下一交易日才考虑小额试仓。','条件仍支持持有。只有再次确认且组合风险有余量时，才评估加仓。']
+ '模拟候选':['业务与收盘条件均满足。估值、流动性和风险预算通过后，下一交易日只做模拟记录。','记录模拟信号，不仅凭突破加仓。复核原有持仓依据。']
  }
  const advice=words[state][held?1:0]
  const prices=q?'<div class="prices">'+[['收盘价',q.close],['前 20 日高点',q.high],['前 10 日低点',q.low]].map(([k,v])=>'<div><small>'+k+'</small><b>'+cash(v)+'</b></div>').join('')+'</div><small>'+esc(q.day)+' 美东收盘 · 美元'+(!valid?' · 仅供核对历史值':'')+'</small>':''
- let trigger=valid&&r.bias>0?'本次收盘须高于 '+cash(q.high)+' 且不超过 '+cash(q.limit)+'。'+(state==='试仓候选'?'下个交易日若已跳出区间，取消入场。':'本次未通过，盘中触及也不入场。')+'每日收盘重新计算。':valid?'等业务信号改善后，再按届时的 20 日前高确认。当前不启用买入区间。':'先核实原文和当前行情，无有效买入价。'
+ let trigger=valid&&r.bias>0?'本次收盘须高于 '+cash(q.high)+' 且不超过 '+cash(q.limit)+'。'+(state==='模拟候选'?'下个交易日若已跳出区间，取消入场。':'本次未通过，盘中触及也不入场。')+'每日收盘重新计算。':valid?'等业务信号改善后，再按届时的 20 日前高确认。当前不启用买入区间。':'先核实原文和当前行情，无有效买入价。'
  let stop=valid?'收盘低于 '+cash(q.low)+' 时停止新仓，已有策略仓位按退出规则复核。若业务转弱，不等价格破位再复盘。':'不以缺失或过期价格调整止损。若原投资逻辑被证伪，取消计划并复核持仓。'
  let dataHint=state==='待核实'?'<p class="note">'+[r.failed?'业务源更新失败。':'',us&&(!q||q.failed)?'行情不可用或正在沿用旧值。':'','数据不完整或超出有效期，暂停信号。'].join('')+'</p>':''
  $('#plan').innerHTML='<div class="thesis"><div class="planhead"><h2>'+esc(r.code+' · '+r.name)+'</h2><span class="pill" data-state="'+state+'">'+state+'</span></div><p><strong>'+(held?'已持仓':'未持仓')+'　</strong>'+advice+'</p>'+prices+'</div>'+
  '<div class="planbody">'+dataHint+'<h3>'+esc(r.type)+' · '+(state==='待核实'?'未确认':r.bias>0?'偏强':r.bias<0?'风险提示':'待验证')+'</h3><small>'+esc(r.period)+' · 采集 '+esc(r.at||'未知')+'</small><ul>'+r.facts.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><p>'+esc(r.logic)+'</p>'+
  '<div class="branches"><div><h3>进入条件</h3><p>'+trigger+'</p></div><div><h3>撤销与退出</h3><p>'+stop+'</p></div></div><h3>下一次复核</h3><p>'+esc(r.confirm)+'</p><p>'+(us?'下一交易日收盘复查价格。试仓后第 5 和第 20 个交易日复盘，20 日内业务未兑现则重新评估退出。':'收到后续公告或下一期月报时重新评估，不按单条消息追涨。')+'</p>'+
- (valid&&r.bias>0&&['待突破','试仓候选'].includes(state)?calculator():'')+
+ (valid&&r.bias>0&&['待突破','模拟候选'].includes(state)?calculator():'')+
  '<p><small>未接入估值、财报日或账户仓位。交易前核对这些条件，不清楚时暂缓。</small></p><div class="planfoot">'+link(r.link,'查看相关数据')+link(r.source,r.sourceName||'原始来源')+(q?link(q.url,'Nasdaq 日线'):'')+'</div></div>'
  const calc=$('#calc')
  if(calc)calc.oninput=()=>{
   const read=id=>{const n=$(id).value;return /^\d+(\.\d{1,2})?$/.test(n)?Math.round(Number(n)*100):NaN}
   const e=read('#entry'),risk=read('#risk'),cap=read('#cap'),n=size(e,q.low,risk,cap)
-  $('#sizing').textContent=n===null?'请输入三个正数，最多两位小数，拟入场价须高于退出参考线。':e<=q.high||e>q.limit?'拟入场价不在本次突破区间，暂不计算。':n===0?'预算不足一股，跳过。':(state==='试仓候选'?'条件测算':'尚未触发，仅模拟')+' · 上限 '+n+' 股 · 占用 '+cash(e*n)+' · 跌至参考线的价差损失 '+cash((e-q.low)*n)
+  $('#sizing').textContent=n===null?'请输入三个正数，最多两位小数，拟入场价须高于退出参考线。':e<=q.high||e>q.limit?'拟入场价不在本次突破区间，暂不计算。':n===0?'预算不足一股，跳过。':(state==='模拟候选'?'模拟测算':'尚未触发，仅模拟')+' · 上限 '+n+' 股 · 占用 '+cash(e*n)+' · 跌至参考线的价差损失 '+cash((e-q.low)*n)
  }
 }
 function calculator(){

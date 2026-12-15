@@ -11,7 +11,7 @@ assert.equal(cutoff(new Date('2026-12-14T23:00:00Z')),'2026-12-14')
 assert.throws(()=>parse({data:{symbol:'A'}},'B','2026-12-14'))
 const at='2026-12-15 09:15',now=Date.parse('2026-12-15T02:00Z')
 const r={market:'美股',at,until:'2026-10-31',bias:1,q:{close:1000,low:900,high:1100,limit:1200,expires:now+50000,at}}
-for(const [price,expected] of [[900,'待突破'],[899,'防守'],[1100,'待突破'],[1101,'试仓候选'],[1200,'试仓候选'],[1201,'不追高']]){
+for(const [price,expected] of [[900,'待突破'],[899,'防守'],[1100,'待突破'],[1101,'模拟候选'],[1200,'模拟候选'],[1201,'不追高']]){
  const t={...r,q:{...r.q,close:price}}
  assert.equal(decide(t,now),expected)
  for(const p of [{failed:true},{q:null},{at:null},{q:{...t.q,failed:true}},{until:'2025-10-31'}])assert.equal(decide({...t,...p},now),'待核实')

@@ -28,10 +28,10 @@ export function parse(x,symbol,end){
 async function run(){
  const end=cutoff(new Date()),from=new Date(Date.parse(end)-60*864e5).toISOString().slice(0,10)
  const file='public/quotes.json',old=read(file,read('quote-seed.json',{})),groups={}
- for(const sym of symbols){
+ for(const sym of [...symbols,'SPY']){
   const prev=old.groups?.[sym]
   if(prev?.rows?.[0][0]===end&&!prev.failed&&prev.at?.slice(0,10)===stamp.slice(0,10)){groups[sym]=prev;continue}
-  const url='https://api.nasdaq.com/api/quote/'+sym+'/historical?assetclass=stocks&limit=100&fromdate='+from
+  const url='https://api.nasdaq.com/api/quote/'+sym+'/historical?assetclass='+(sym==='SPY'?'etf':'stocks')+'&limit=100&fromdate='+from
   try{
    const res=await fetch(url,{signal:AbortSignal.timeout(13500)})
    if(!res.ok)throw Error('HTTP '+res.status)

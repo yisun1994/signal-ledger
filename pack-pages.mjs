@@ -1,13 +1,18 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import {plans} from './trade-rules.mjs'
+import {journal} from './journal.mjs'
 
 // Publish each page and its observations together. Keep JSON files for exports and refresh.
-const pages={index:['feed'],research:['tracking','replay-scored','projects'],us:['us'],compute:['compute'],trade:['trade']}
+const pages={index:['feed'],research:['tracking','replay-scored','projects'],us:['us'],compute:['compute'],trade:['trade'],review:['review']}
 const output=process.argv[2]||'public'
 const plan=plans(...['feed','us','compute','quotes'].map(key=>JSON.parse(readFileSync(output+'/'+key+'.json','utf8'))))
 assert.ok(plan.rows.length&&new Set(plan.rows.map(r=>r.id)).size===plan.rows.length)
 writeFileSync(output+'/trade.json',JSON.stringify(plan))
+const log=journal(output,plan,JSON.parse(readFileSync(output+'/quotes.json','utf8')))
+const replay=JSON.parse(readFileSync('price-replay.json','utf8'))
+writeFileSync(output+'/journal.json',JSON.stringify(log))
+writeFileSync(output+'/review.json',JSON.stringify({...log,replay}))
 const css=readFileSync('ledger.css','utf8')
 for(const [name,keys] of Object.entries(pages)){
  const html=readFileSync(name+'.html','utf8').replace('<link rel="stylesheet" href="ledger.css">',()=>'<style>'+css+'</style>')

@@ -35,14 +35,19 @@ function evidence(code,u,c){
  }
  return {type:'缺少证据',failed:true,bias:0,facts:['本轮未取得完整数据'],logic:'无法判断业务方向。',confirm:'等待完整披露后再评估。',link:key?'compute.html':'us.html'}
 }
-export function quote(v){
+export function levels(v){
  if(!v?.rows||v.rows.length!==21)return null
  const [latest,...past]=v.rows
  const high=Math.max(...past.map(r=>r[1])),low=Math.min(...past.slice(0,10).map(r=>r[2]))
  const avgRange=Math.round(v.rows.slice(0,14).reduce((n,[,h,l],i)=>n+Math.max(h,v.rows[i+1][3])-Math.min(l,v.rows[i+1][3]),0)/14)
- let expires=Date.parse(latest[0])+86400000
- while(cutoff(new Date(expires))<=latest[0])expires+=3600000
- return {day:latest[0],close:latest[3],high,low,limit:high+avgRange,at:v.at,failed:!!v.failed,from:past[19][0],url:v.url,expires}
+ return {day:latest[0],close:latest[3],high,low,limit:high+avgRange,from:past[19][0]}
+}
+export function quote(v){
+ const result=levels(v)
+ if(!result)return null
+ let expires=Date.parse(result.day)+86400000
+ while(cutoff(new Date(expires))<=result.day)expires+=3600000
+ return {...result,at:v.at,failed:!!v.failed,url:v.url,expires}
 }
 function regional(r,feed){
  const rev=['tw','otc'].includes(r.src),project=r.src==='zj',src=feed.sources[r.src]

@@ -1,0 +1,117 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>策略验证 · 异动手记</title>
+<link rel="stylesheet" href="ledger.css">
+<style>
+*{box-sizing:border-box}p{margin:7px 0 14px;color:var(--sub)}button,select{background:white;color:inherit;border:1px solid #bccdcc;cursor:pointer}h2{margin:0}
+.bar,.tabs,.actionsReview{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.bar{justify-content:space-between;margin:22px 0 12px}.bar h1{margin:0}
+.tabs{margin:18px 0;gap:5px;border-bottom:1px solid #cbdad9}
+.tabs button{background:none;border:none;border-radius:0;font-size:16px;padding:12px 22px}
+.tabs button[aria-pressed=true]{box-shadow:inset 0 -3px #047265;color:var(--blue);font-weight:bold}
+.actionsReview{margin:14px 0}.actionsReview label{display:flex;align-items:center;gap:8px}
+#csv{margin-left:auto}
+.statsReview{display:grid;grid-template-columns:repeat(4,1fr);background:white;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.statsReview>div{padding:15px 20px;border-left:1px solid var(--line)}
+.statsReview>div:first-child{background:var(--deep);color:white;border:none}
+.statsReview b{font-size:26px;display:block}
+.outcome{padding:18px 0;margin:0;color:var(--ink)}
+.pos{color:#007365}.neg{color:#ac4819}
+.listReview,details.method{border:1px solid var(--line);border-radius:12px;background:white;padding:17px 20px;margin-bottom:16px}
+summary{cursor:pointer}
+.gridReview{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.chartReview{margin:6px 0 14px}
+.chartReview div{display:grid;grid-template-columns:110px 1fr 74px;align-items:center;gap:10px;margin:12px 0}
+.chartReview span{background:linear-gradient(90deg,#edf3f3 49.8%,#6b868b 49.8% 50.2%,#edf3f3 50.2%);height:14px;position:relative}
+.chartReview i{position:absolute;height:100%;background:#118676;border-radius:2px}
+.chartReview .loss{background:#b75b30}
+.chartReview b{text-align:right}
+.rowsReview details{border-top:1px solid var(--line);padding-block:12px}
+.rowsReview summary{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr 1fr;gap:12px;align-items:center;color:inherit}
+.rowsReview summary b:before{content:'＋';color:var(--blue);margin-right:8px}
+.rowsReview details[open] summary b:before{content:'−'}
+.rowsReview summary small{display:block;font-weight:400;font-size:13px}
+.rowsReview details p{overflow-wrap:anywhere;margin:14px 0 0;padding:12px;background:#f3f7f7;border-radius:8px}
+.rowsReview details a{display:inline-block;margin-top:10px}
+#more{display:block;margin:14px auto 0}
+[hidden]{display:none!important}
+@media(max-width:800px){.gridReview{grid-template-columns:1fr;gap:0}.statsReview{grid-template-columns:repeat(2,minmax(0,1fr))}.statsReview>div{border-bottom:1px solid var(--line);padding:12px}.statsReview b{font-size:22px}.rowsReview summary{grid-template-columns:1fr 1fr;gap:6px 12px}.rowsReview summary b{grid-column:1/-1}.listReview,details.method{padding:15px}.actionsReview{display:grid;grid-template-columns:1fr 1fr}.actionsReview label{display:block;font-size:14px}select{display:block;width:100%;max-width:100%;min-width:0}.tabs button{flex:1;padding-inline:1px;font-size:15px}.bar h1{font-size:23px}.chartReview div{grid-template-columns:95px 1fr 64px;gap:7px;font-size:14px}.statsReview small{font-size:13px}#csv{margin:0;align-self:end}}
+</style>
+<body class="page-trade"><header><div class="mast"><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 29V20M13 29V14M22 29V19M31 29V11" stroke="#7cd9cd" stroke-width="4"/><path d="M2 14L13 6L22 11L31 4" fill="none" stroke="white" stroke-width="2.5"/><circle cx="31" cy="4" r="3" fill="#ffca71"/></svg>异动手记</a><div class="sections" role="navigation" aria-label="主导航"><a href="index.html">观察台</a><a href="research.html">信号验证</a><a href="us.html">美股数据</a><a href="compute.html">AI 算力</a><a href="trade.html" aria-current="page">交易建议</a></div></div></header>
+<main>
+<div class="bar"><h1>策略验证</h1><a href="trade.html">← 交易建议</a></div>
+<div class="tabs"><button data-tab="back">价格规则回放</button><button data-tab="forward">建议发布后跟踪</button></div>
+<p id="intro">读取策略记录…</p>
+<div class="actionsReview">
+<label>标的<select id="ticker"><option value="">全部美股</option></select></label>
+<label id="yearBox">信号年份<select id="year"><option value="">全部年份</option><option>2025</option><option>2026</option></select></label>
+<label id="costBox">双边合计成本<select id="cost"><option value="0">0%</option><option value="0.2" selected>0.2%</option><option value="0.5">0.5%</option><option value="1">1%</option></select></label>
+<label id="statusBox" hidden>发布状态<select id="status"><option value="">全部状态</option></select></label>
+<label id="periodBox" hidden>评估周期<select id="period"><option value="1">1 日</option><option value="2">5 日</option><option value="3" selected>20 日</option></select></label>
+<button id="csv">导出 CSV</button></div>
+<section aria-live="polite" id="metricsReview"></section>
+<details class="method"><summary>计算方法、数据来源与限制</summary>
+<p>历史回放使用当前选出的 14 只股票及 SPY 的 Nasdaq 日线。2024 年 11 月起的数据用于预热。仅接受有完整 20 日后续行情的信号。同一只股票未退出前不重复开仓，其他标的可以重叠。</p>
+<p>当日收盘超过此前 20 日最高价，且超出幅度不大于 14 日平均真实波幅时，次日开盘仍在区间才按开盘价模拟。真实波幅为当日最高价和前收盘价的较大值减去最低价和前收盘价的较小值。入场后，以此前 10 日最低价为退出参考线，只上移不下调。收盘跌破则次日开盘退出，否则在持有的第 20 日收盘退出。开盘能否以该价成交未经验证。</p>
+<p>单笔净收益为（卖价 ÷ 买价 − 1）× 100，减去按投入本金计的合计成本。SPY 使用完全相同的进出时点，不扣成本。只看价格，未计分红、税费和实际滑点，未独立调整拆股。样本由现在的股票池筛出，存在选择偏差。等权单笔均值不能视为组合或年化收益。</p>
+<p>发布后跟踪保留每只美股每个收盘日首份入库的判定，包括待核实。以该快照生成日期（纽约时间）之后首个 SPY 交易日收盘为起点，按第 1、5、20 个后续交易日收盘比较。业务资料与当时的阈值一并留存。记录可能重叠，不假设发生买卖，回避和防守也按股票原方向计算。若基准日历或个股价格缺失，保留空值。</p>
+<a href="https://www.nasdaq.com/market-activity/etf/spy/historical">SPY 日线</a>　<a href="review.json">复核数据</a>　<a href="https://github.com/yisun1994/signal-ledger/blob/main/price-test.mjs">回放代码</a></details>
+<section class="listReview"><h2 id="tableTitle"></h2><p>展开一条记录核对价格和判断依据。</p><div class="rowsReview" id="rows"></div><button id="more">查看更多</button></section>
+<footer>价格单位为美元，超额为收益率之差，单位为百分点。<a href="trade.html">返回交易建议</a></footer></main>
+<script>
+const $=s=>document.querySelector(s),safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const signed=(x,u='%')=>x==null?'—':(x>0?'+':'')+x.toFixed(2)+u,price=v=>'$'+(v/100).toFixed(2)
+const metric=(k,t)=>'<div><small>'+k+'</small><b>'+t+'</b></div>'
+const mean=(a,fn)=>a.length?a.reduce((s,v)=>s+fn(v),0)/a.length:null
+const direction=x=>x==null?'':x<0?'neg':'pos'
+const label=(k,t,x=null)=>'<span class="'+direction(x)+'"><small>'+k+'</small>'+t+'</span>'
+const percent=(n,d)=>d?(n/d*100).toFixed(1)+'%':'—'
+let data,forward=false,rows=[],limit=15
+function show(){
+ forward=location.hash==='#forward'
+ document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.tab==='forward')===forward))
+ $('#yearBox').hidden=$('#costBox').hidden=forward
+ $('#statusBox').hidden=$('#periodBox').hidden=!forward
+ const stock=$('#ticker').value,cost=+$('#cost').value,year=$('#year').value,period=+$('#period').value,status=$('#status').value
+ const h=[0,1,5,20][period],x=data.replay
+ const skip=x.skipped.filter(([k,d])=>(!stock||stock===k)&&d.startsWith(year)).length
+ $('#intro').textContent=forward?'截至 '+data.at+'（北京） · 记录完整业务与价格判断。未到期不计为零。':x.start+' 至 '+x.lastSignal+' 的信号，行情截至 '+x.end+'。仅测试突破与退出规则，未使用今天的业务数据回推。'
+ rows=(forward?data.rows:x.trades).filter(r=>(!stock||stock===r.code)&&(forward?!status||r.state===status:r.signal.startsWith(year))).map(r=>{
+  const a=forward?r.points[0]:[r.start,r.entry,r.base],b=forward?r.points[period]:[r.end,r.exit,r.last]
+  const gain=a&&b?100*(b[1]/a[1]-1)-(forward?0:cost):null,spy=a&&b?100*(b[2]/a[2]-1):null
+  return {...r,a,b,gain,spy,excess:gain==null?null:gain-spy}
+ }).sort((a,b)=>(b.day||b.signal).localeCompare(a.day||a.signal)||a.code.localeCompare(b.code))
+ const valid=rows.filter(r=>r.gain!==null),n=valid.length,avg=mean(valid,r=>r.gain),bench=mean(valid,r=>r.spy),diff=mean(valid,r=>r.excess)
+ const vals=valid.map(r=>r.gain).sort((a,b)=>a-b),median=n?(vals[Math.floor(n/2)]+vals[Math.floor((n-1)/2)])/2:null
+ const bars=[[forward?'个股均值':'单笔净均值',avg],['同期 SPY',bench],['个股中位数',median]]
+ const max=Math.max(.01,...bars.map(a=>Math.abs(a[1])))
+ const chart=bars.map(([k,v])=>'<div>'+k+'<span><i class="'+(v<0?'loss':'')+'" style="'+(v<0?'right':'left')+':50%;width:'+Math.abs(v)/max*50+'%"></i></span><b class="'+direction(v)+'">'+signed(v)+'</b></div>').join('')
+ const desc=forward?'第 '+h+' 日仍有 '+(rows.length-n)+' 条未到期或缺价。':'另有 '+skip+' 次次日开盘超出区间，未计入交易。'
+ const notes=n?'<div class="gridReview"><div class="chartReview">'+chart+'</div><div><p>跑赢 SPY '+valid.filter(r=>r.excess>0).length+' / '+n+' 条。最差单条 '+signed(vals[0])+'。'+(!forward?'其中 '+valid.filter(r=>r.reason==='破位').length+' 笔因跌破退出线结束。':'')+'</p><p>'+desc+'</p></div></div>':'<p class="outcome">'+(!rows.length?'当前筛选没有记录，请调整标的或状态。':desc+'等有完整的起止价格后再计算表现。')+'</p>'
+ $('#metricsReview').innerHTML='<div class="statsReview">'+metric(forward?'已到期且有价':'模拟交易',forward?n+' / '+rows.length:n+' 笔')+metric(forward?'个股平均涨跌':'平均单笔净收益',signed(avg))+metric('平均超额 · 百分点',signed(diff,''))+metric('跑赢 SPY 比例',percent(valid.filter(r=>r.excess>0).length,n))+'</div>'+notes
+ $('#tableTitle').textContent=forward?'原始建议 · '+rows.length+' 条':'逐笔回放 · '+rows.length+' 笔'
+ $('#csv').disabled=!rows.length
+ limit=15;list()
+}
+function list(){
+ $('#rows').innerHTML=rows.slice(0,limit).map(r=>{
+ const desc=forward?safe(r.at+' 北京 · '+r.period+' · '+r.facts.join('，'))+'<br>收盘 '+price(r.close)+' · 前高 '+price(r.high)+' · 参考低点 '+price(r.low):'信号日 '+r.signal+' · 突破线 '+price(r.high)+' · 入场上限 '+price(r.limit)+' · 最终退出参考线 '+price(r.floor)
+ const detail=r.a?r.a[0]+'　'+price(r.a[1])+' / SPY '+price(r.a[2])+(r.b?'<br>'+r.b[0]+'　'+price(r.b[1])+' / SPY '+price(r.b[2]):'<br>等待到期价格'):'等待起算行情'
+ return '<details><summary><b>'+safe(r.code)+'</b>'+label(forward?'信号收盘日':'模拟入场日',r.day||r.start)+label(forward?'发布时状态':'退出方式',safe(r.state||r.reason+' · '+r.days+' 日'))+label(forward?'个股涨跌':'单笔净收益',signed(r.gain),r.gain)+label('超额 · 百分点',signed(r.excess,''),r.excess)+'</summary><p>'+desc+'<br>'+detail+'</p><a href="https://www.nasdaq.com/market-activity/stocks/'+encodeURIComponent(r.code.toLowerCase())+'/historical">核对日线 ↗</a>　<a href="trade.html#'+encodeURIComponent(r.code)+'">当前建议 →</a></details>'
+ }).join('')
+ $('#more').hidden=rows.length<=limit
+}
+$('#csv').onclick=()=>{
+ const data=[['代码','信号收盘日','状态或退出方式','起算日','起价','同期SPY起价','截止日','终价','同期SPY终价','个股收益%','SPY收益%','超额百分点','扣除成本%'],...rows.map(r=>[r.code,r.day||r.signal,r.state||r.reason,r.a?.[0],r.a?r.a[1]/100:null,r.a?r.a[2]/100:null,r.b?.[0],r.b?r.b[1]/100:null,r.b?r.b[2]/100:null,r.gain,r.spy,r.excess,forward?0:$('#cost').value])]
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+data.map(row=>row.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=forward?'signals.csv':'simulation.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+async function init(){
+ data=$('#data-review')?JSON.parse($('#data-review').textContent):await (await fetch('review.json')).json()
+ for(const k of data.replay.universe)$('#ticker').add(new Option(k,k))
+ for(const k of new Set(data.rows.map(r=>r.state)))$('#status').add(new Option(k,k))
+ document.querySelectorAll('select').forEach(s=>s.onchange=show)
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>location.hash=b.dataset.tab)
+ $('#more').onclick=()=>{limit+=25;list()}
+ onhashchange=show;show()
+}
+init().catch(e=>{$('#intro').textContent='验证记录暂时无法加载，请检查网络。';console.error(e)})
+</script></html>

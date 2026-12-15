@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['zhejiang-latest.json','*.mjs','trade.html','compute.html','us.html','research.html','replay-scored.json','index.html','archive.html','*.css','*.js','.github/workflows/refresh.yml']
+    paths: ['zhejiang-latest.json','*.mjs','review.html','price-replay.json','trade.html','compute.html','us.html','research.html','replay-scored.json','index.html','archive.html','*.css','*.js','.github/workflows/refresh.yml']
 concurrency:
   group: signal-release
   cancel-in-progress: false
@@ -47,11 +47,13 @@ jobs:
           if test -f verify.mjs; then node verify.mjs; fi
           node pack-pages.mjs
           node trade-test.mjs
+          node review-test.mjs
           node -e "for (const [id,v] of Object.entries(require('./public/feed.json').sources)) if(!v.ok || v.failed) console.log('::warning::'+id+' failed or partially available')"
       - name: Store versioned snapshots
         working-directory: public
         run: |
           touch .nojekyll
+          git add review.html review.json journal.json
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add trade.html trade.json quotes.json compute.html compute.json us.html us.json research.html tracking.json projects.json replay-scored.json .nojekyll README.md feed.json index.html firms.json.gz
