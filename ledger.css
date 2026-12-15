@@ -390,3 +390,18 @@ body .row .tail{overflow-wrap:anywhere}
  .row{padding:13px 9px;gap:7px}
 }
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.hero .tradeLink{display:inline-block;color:#a6f0d9;text-decoration:none;margin-top:14px;border-bottom:1px solid #71beaa}
+@media(max-width:1100px){
+ header .mast{gap:16px}
+ .mast .sections{gap:15px}
+}
+@media(max-width:960px){
+ header .mast .sections{grid-template-columns:repeat(5,1fr);gap:0}
+ header .mast{gap:0 10px}
+}
+@media(max-width:680px){
+ header .mast .sections a{font-size:14px}
+}
+@media(max-width:370px){
+ header .mast .sections a{font-size:13px}
+}

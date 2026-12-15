@@ -9,7 +9,7 @@ nav{margin:18px 0}nav button{flex:1;text-align:left;padding:14px 18px;font-size:
 @media(max-width:720px){h1{font-size:24px}h2{font-size:19px}.hero,.card{padding:15px}.tray{gap:8px}.tray>div{min-width:110px}.hero b{font-size:21px}nav{gap:5px}nav button{padding:10px 7px;font-size:13px;white-space:nowrap;text-align:center}nav button span{font-size:11px}td,th{padding:8px 6px;font-size:13px}.plot{grid-template-columns:60px 1fr 72px;gap:7px}.plot b{font-size:14px}.switch button{padding:6px 9px}header span{display:none}}
 </style>
 <link rel="stylesheet" href="ledger.css">
-<body class="page-us"><header><div class="mast"><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 29V20M13 29V14M22 29V19M31 29V11" stroke="#7cd9cd" stroke-width="4"/><path d="M2 14L13 6L22 11L31 4" fill="none" stroke="white" stroke-width="2.5"/><circle cx="31" cy="4" r="3" fill="#ffca71"/></svg>异动手记</a><div class="sections" role="navigation" aria-label="主导航"><a href="index.html">观察台</a><a href="research.html">信号验证</a><a href="us.html" aria-current="page">美股数据</a><a href="compute.html">AI 算力</a></div></div></header>
+<body class="page-us"><header><div class="mast"><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 29V20M13 29V14M22 29V19M31 29V11" stroke="#7cd9cd" stroke-width="4"/><path d="M2 14L13 6L22 11L31 4" fill="none" stroke="white" stroke-width="2.5"/><circle cx="31" cy="4" r="3" fill="#ffca71"/></svg>异动手记</a><div class="sections" role="navigation" aria-label="主导航"><a href="index.html">观察台</a><a href="research.html">信号验证</a><a href="us.html" aria-current="page">美股数据</a><a href="compute.html">AI 算力</a><a href="trade.html">交易建议</a></div></div></header>
 <main><h1>美股另类数据</h1><p>按数据与公司经营的关联程度排列。每个假设都附有下一步核查方法。</p>
 <nav><button data-mode="fed">联邦合同</button><button data-mode="med">器械准入</button><button data-mode="air">航空客流</button></nav>
 <div class="between"><div id="status" class="status"></div><button id="csv" disabled>导出 CSV</button></div><div id="content">读取美国市场快照…</div>
@@ -75,6 +75,8 @@ function show(){
  $('#status').innerHTML='更新于 '+esc(db.at)+' · 各来源独立更新'+(Object.values(g).some(x=>x.failed)?' <span class="badge">部分数据使用上次快照</span>':'')
  exportRows=[]
  $('#content').innerHTML=({fed:federal,med:medical,air:travel})[mode]()
+ const tradeCode=mode==='fed'?chosen:mode==='med'?med:null
+ if(tradeCode&&$('#content .hero'))$('#content .hero').insertAdjacentHTML('beforeend','<a class="tradeLink" href="trade.html#'+encodeURIComponent(tradeCode)+'">'+esc(tradeCode)+' 交易建议 →</a>')
  labelTables($('#content'))
  $('#csv').disabled=!exportRows.length
 }

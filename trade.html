@@ -1,0 +1,192 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交易建议 · 异动手记</title>
+<link rel="stylesheet" href="ledger.css">
+<style>
+*{box-sizing:border-box}
+button,select,input{color:inherit;border:1px solid #bdcecd;background:white;cursor:pointer}
+input{cursor:text;width:100%;min-width:0}
+button:disabled{cursor:default;opacity:.5}
+p{margin:6px 0;color:var(--sub)}h2,h3{margin:0}
+.headline,.toolsTrade,.controls,.planhead,.planfoot,.ruleinfo,.planlist button{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.headline,.planhead,.planfoot,.ruleinfo,.planlist button{justify-content:space-between}
+.headline{margin:24px 0 18px}
+.headline h1{margin:0}
+.headline p{margin:3px 0}
+.toolsTrade{margin-bottom:15px}
+.toolsTrade input{flex:1;max-width:350px;font-size:16px}
+#count{margin-left:auto}
+.desk{display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px;align-items:start}
+.planlist,.sheet,.book{background:white;border:1px solid var(--line);border-radius:12px}
+.planlist{max-height:780px;overflow:auto;overscroll-behavior:contain}
+.planlist button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;width:100%;padding:14px 16px;border:none;border-bottom:1px solid var(--line);border-radius:0;text-align:left}
+.planlist button:hover,.planlist button[aria-pressed=true]{background:#ecf7f4;box-shadow:inset 4px 0 #07776a}
+.planlist button:focus-visible{outline-offset:-3px}
+.planlist small{grid-column:1/-1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.planlist b{font-size:16px;overflow-wrap:anywhere}
+.pill{font-size:14px;padding:3px 9px;border-radius:6px;color:#425b63;background:#edf2f3;white-space:nowrap}
+[data-state=防守],[data-state=回避]{color:#993d19;background:#fff0e1}
+[data-state=待突破],[data-state=试仓候选]{color:#006454;background:#d8f3e9}
+.sheet{overflow:hidden}
+.thesis{background:var(--deep);color:white;padding:22px 26px}
+.thesis h2{font-size:24px}
+.thesis p,.thesis small{color:#d1e4e5}
+.thesis p{font-size:16px;margin:12px 0}
+.thesis strong{color:white}
+.prices,.branches,.fieldsTrade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.prices{border-top:1px solid #385960;margin-top:16px;padding-top:14px}
+.prices b{display:block;font-size:24px;line-height:1.4}
+.planbody{padding:20px 25px}
+.planbody h3{margin-bottom:6px}
+.planbody p,.planbody li,.planbody summary{overflow-wrap:anywhere}
+.planbody ul{padding:0 0 0 22px;margin:7px 0}
+.branches{grid-template-columns:1fr 1fr;margin:18px 0;gap:20px;border-block:1px solid var(--line);padding:18px 0}
+.branches p{color:var(--ink)}
+.planfoot{margin-top:16px}
+.planfoot a{font-size:14px}
+.book{padding:14px 20px;margin:20px 0}
+.book p{max-width:90ch}
+summary{cursor:pointer;font-weight:600}
+.controls{gap:0;border:1px solid #bbccca;border-radius:9px;overflow:hidden}
+.controls button{border:none;border-radius:0;padding-inline:18px}
+.controls button:focus-visible{outline-offset:-3px}
+.controls button[aria-pressed=true]{background:var(--blue);color:white}
+.fieldsTrade{gap:12px;margin:10px 0}
+.fieldsTrade label{font-size:14px;color:#415863}
+.fieldsTrade input{margin-top:6px;font-size:16px}
+#sizing{display:block;background:#eef6f4;border-radius:8px;padding:12px 16px;font-weight:600;color:#15574c}
+#sizing:empty{display:none}
+#choose{display:none}
+#calc{padding:12px 0;border-bottom:1px solid var(--line)}
+.ruleinfo{font-size:14px;color:#445e64}
+#empty{padding:20px;background:white}
+[hidden]{display:none!important}
+@media(max-width:900px){
+.desk{grid-template-columns:1fr}.planlist{display:none}#choose{display:block;width:100%;min-width:0;font-size:16px;margin-bottom:13px;max-width:100%}
+.toolsTrade{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.toolsTrade input{grid-column:1/-1;max-width:none}
+#count{margin:0;grid-column:1/-1}
+.headline{margin:17px 0 12px}
+}
+@media(max-width:590px){
+.thesis,.planbody{padding:16px}
+.thesis h2{font-size:20px}
+.thesis p{font-size:15px}
+.prices{gap:8px}.prices b{font-size:clamp(15px,4.6vw,21px)}
+.prices small{font-size:12px}
+.fieldsTrade,.branches{grid-template-columns:1fr;gap:10px}
+.planhead{gap:7px}.planhead h2{max-width:68%}
+.controls{width:100%}.controls button{flex:1}
+.book{padding:12px 16px}
+.planfoot{gap:12px 18px}
+}
+</style>
+<body class="page-trade"><header><div class="mast"><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 29V20M13 29V14M22 29V19M31 29V11" stroke="#7cd9cd" stroke-width="4"/><path d="M2 14L13 6L22 11L31 4" fill="none" stroke="white" stroke-width="2.5"/><circle cx="31" cy="4" r="3" fill="#ffca71"/></svg>异动手记</a><div class="sections" role="navigation" aria-label="主导航"><a href="index.html">观察台</a><a href="research.html">信号验证</a><a href="us.html">美股数据</a><a href="compute.html">AI 算力</a><a href="trade.html" aria-current="page">交易建议</a></div></div></header>
+<main>
+<div class="headline"><div><h1>交易建议</h1><p>日线多头策略 · 1–20 个交易日 · 未回测</p></div>
+<div class="controls" aria-label="持仓状态"><button data-held="0" aria-pressed="true">我尚未买入</button><button data-held="1" aria-pressed="false">我已持有</button></div></div>
+<div class="toolsTrade"><input id="query" type="search" aria-label="搜索公司" placeholder="搜索代码、公司或事件"><select id="market" aria-label="市场"><option>美股</option><option>A 股</option><option>台股</option><option>全部市场</option></select><select id="filter" aria-label="策略状态"><option value="">全部状态</option></select><small id="count" aria-live="polite"></small></div>
+<select id="choose" aria-label="选取交易计划"></select>
+<div id="desk" class="desk"><div id="list" class="planlist" aria-label="标的列表"></div><section id="plan" class="sheet">正在读取快照…</section></div>
+<div id="empty" hidden>没有匹配的信号。<button id="reset">查看全部市场</button></div>
+<details class="book"><summary>交易规则、数据时效与局限</summary>
+<p>美股以公司级信号决定观察方向。两种联邦净承诺口径、器械准入数量与覆盖面、设备商产成品和收入分别使用不同规则。宏观客流、行业投资总额和 GPU 报价不直接归因到单只股票。A 股和台股仅根据采集事件给出核查与风险提示。</p>
+<p>价格取 Nasdaq 美元日线。每次复核比较最新收盘与此前 20 个交易日最高价、此前 10 日最低价。仅当业务规则为正且收盘高于前高时才考虑试仓。如果高出前高超过一个平均真实波幅，暂缓追价。波幅为近 14 日每日最高价与前收的较大值减最低价与前收的较小值，再取算术平均。参考线每日滚动，持仓后不要随滚动低点下调原退出线。</p>
+<p>纽约时间 18 点后才使用当天收盘。休市、停牌或数据延迟时可能显示待更新。行情或业务数据失败、采集超过 36 小时、业务期末距今超过 120 天时暂停美股试仓判断。快照重新打开时检查时效。公司行动、拆股、财报日和流动性须另行确认。</p>
+<p>参数为研究假设，尚未回测，无法据此估算胜率、目标价或预期收益。未读取账户、成本或风险承受能力，不接券商。先确认估值、现金需求和组合集中度，不使用杠杆。单笔损失可能超过预算。<a href="https://www.finra.org/sites/default/files/2021-03/Regulatory-Notice-21-12.pdf#page=5" target="_blank" rel="noopener">FINRA 风险说明 ↗</a></p></details>
+<div class="ruleinfo"><span id="time"></span><a href="trade.json">计划数据</a><a href="quotes.json">日线原始值（美分）</a></div>
+<footer>只展示符合本平台采集规则的样本。不同公司、业务期间和采集时间可能不同，信号不代表市场尚未定价。</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s)
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const cash=n=>'$'+(n/100).toFixed(2)
+const states=['试仓候选','待突破','防守','回避','不追高','观察','待核实']
+const timeCN=s=>Date.parse(String(s).replace(' ','T')+'+08:00')
+function decide(r,now){
+ const age=now-timeCN(r.at),us=r.market==='美股',q=r.q
+ const old=now-Date.parse(r.until)
+ const stale=r.failed||!(age>=-300000&&age<=36*36e5)||!(old>=-864e5&&old<=(us?120:r.market==='台股'?75:14)*864e5)
+ const invalid=us&&(!q||q.failed||!Number.isFinite(q.expires)||now>=q.expires||!(now-timeCN(q.at)>=-300000&&now-timeCN(q.at)<=36*36e5))
+ if(stale||invalid)return '待核实'
+ if(!us)return r.bias<0?'回避':'观察'
+ if(q.close<q.low)return '防守'
+ if(r.bias<0)return '回避'
+ if(!r.bias)return '观察'
+ if(q.close<=q.high)return '待突破'
+ return q.close>q.limit?'不追高':'试仓候选'
+}
+function size(entry,floor,risk,cap){
+ if(![entry,floor,risk,cap].every(n=>Number.isSafeInteger(n)&&n>0)||entry<=floor)return null
+ return Math.min(Math.floor(risk/(entry-floor)),Math.floor(cap/entry))
+}
+let db,held=false,current='',shown=[]
+function link(url,label){
+ return /^(https:\/\/|(?:research|us|compute)\.html#?[a-z0-9/]*)/i.test(url)?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+esc(label)+' ↗</a>':''
+}
+function render(){
+ const term=$('#query').value.trim().toLowerCase(),market=$('#market').value,f=$('#filter').value,now=Date.now()
+ shown=db.rows.map(r=>({...r,state:decide(r,now)})).filter(r=>(market==='全部市场'||market===r.market)&&(!f||f===r.state)&&[r.code,r.name,r.type,...r.facts].join(' ').toLowerCase().includes(term))
+ const order=held?['防守','回避','待核实','不追高','观察','待突破','试仓候选']:states
+ shown.sort((a,b)=>order.indexOf(a.state)-order.indexOf(b.state))
+ $('#count').textContent=shown.length+' 条记录 · '+shown.filter(r=>r.state==='试仓候选').length+' 条满足试仓规则'
+ $('#empty').hidden=!!shown.length;$('#desk').hidden=$('#choose').hidden=!shown.length
+ if(!shown.length){$('#plan').replaceChildren();return}
+ const first=shown.find(r=>r.id===current)||shown[0]
+ current=first.id
+ $('#list').innerHTML=shown.map((r,i)=>'<button data-i="'+i+'" aria-pressed="'+(current===r.id)+'"><b>'+esc(r.code)+' · '+esc(r.name)+'</b><span class="pill" data-state="'+r.state+'">'+r.state+'</span><small>'+esc(r.type)+' · '+esc(r.q?.day||r.period||'待补')+'</small></button>').join('')
+ $('#choose').innerHTML=shown.map((r,i)=>'<option value="'+i+'">'+esc(r.code+' · '+r.name+' · '+r.state+' · '+(r.market==='美股'?r.type:r.facts[0]))+'</option>').join('')
+ $('#choose').value=shown.indexOf(first)
+ display(first)
+}
+function display(r){
+ const q=r.q,state=r.state,us=r.market==='美股',valid=us&&state!=='待核实'
+ const words={
+ '待核实':['暂停新仓，等待有效数据。','暂停加仓，先用最新披露和券商行情复核原退出线。'],
+ '防守':['暂不抄底。收盘已跌破此前 10 日低点。','停止加仓。若按本策略持有，核实价格与公司行动后，优先退出该笔试仓。'],
+ '回避':['当前回避。等待业务指标改善。','暂不加仓。若负面信号被原文或财报证实，考虑减仓；原买入逻辑失效则退出。'],
+ '观察':['暂不开仓，等待业务证据确认。','暂不加仓。原有逻辑成立且未触及退出条件时继续观察。'],
+ '待突破':['业务信号偏强，等待收盘突破前高。','若原逻辑仍成立，可继续持有观察。突破前不加仓。'],
+ '不追高':['突破幅度已超过一个平均真实波幅，放弃追价。','不追涨加仓。复核仓位是否超限，保留原退出纪律。'],
+ '试仓候选':['业务与收盘条件均满足。估值、流动性和风险预算通过后，下一交易日才考虑小额试仓。','条件仍支持持有。只有再次确认且组合风险有余量时，才评估加仓。']
+ }
+ const advice=words[state][held?1:0]
+ const prices=q?'<div class="prices">'+[['收盘价',q.close],['前 20 日高点',q.high],['前 10 日低点',q.low]].map(([k,v])=>'<div><small>'+k+'</small><b>'+cash(v)+'</b></div>').join('')+'</div><small>'+esc(q.day)+' 美东收盘 · 美元'+(!valid?' · 仅供核对历史值':'')+'</small>':''
+ let trigger=valid&&r.bias>0?'本次收盘须高于 '+cash(q.high)+' 且不超过 '+cash(q.limit)+'。'+(state==='试仓候选'?'下个交易日若已跳出区间，取消入场。':'本次未通过，盘中触及也不入场。')+'每日收盘重新计算。':valid?'等业务信号改善后，再按届时的 20 日前高确认。当前不启用买入区间。':'先核实原文和当前行情，无有效买入价。'
+ let stop=valid?'收盘低于 '+cash(q.low)+' 时停止新仓，已有策略仓位按退出规则复核。若业务转弱，不等价格破位再复盘。':'不以缺失或过期价格调整止损。若原投资逻辑被证伪，取消计划并复核持仓。'
+ let dataHint=state==='待核实'?'<p class="note">'+[r.failed?'业务源更新失败。':'',us&&(!q||q.failed)?'行情不可用或正在沿用旧值。':'','数据不完整或超出有效期，暂停信号。'].join('')+'</p>':''
+ $('#plan').innerHTML='<div class="thesis"><div class="planhead"><h2>'+esc(r.code+' · '+r.name)+'</h2><span class="pill" data-state="'+state+'">'+state+'</span></div><p><strong>'+(held?'已持仓':'未持仓')+'　</strong>'+advice+'</p>'+prices+'</div>'+
+ '<div class="planbody">'+dataHint+'<h3>'+esc(r.type)+' · '+(state==='待核实'?'未确认':r.bias>0?'偏强':r.bias<0?'风险提示':'待验证')+'</h3><small>'+esc(r.period)+' · 采集 '+esc(r.at||'未知')+'</small><ul>'+r.facts.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><p>'+esc(r.logic)+'</p>'+
+ '<div class="branches"><div><h3>进入条件</h3><p>'+trigger+'</p></div><div><h3>撤销与退出</h3><p>'+stop+'</p></div></div><h3>下一次复核</h3><p>'+esc(r.confirm)+'</p><p>'+(us?'下一交易日收盘复查价格。试仓后第 5 和第 20 个交易日复盘，20 日内业务未兑现则重新评估退出。':'收到后续公告或下一期月报时重新评估，不按单条消息追涨。')+'</p>'+
+ (valid&&r.bias>0&&['待突破','试仓候选'].includes(state)?calculator():'')+
+ '<p><small>未接入估值、财报日或账户仓位。交易前核对这些条件，不清楚时暂缓。</small></p><div class="planfoot">'+link(r.link,'查看相关数据')+link(r.source,r.sourceName||'原始来源')+(q?link(q.url,'Nasdaq 日线'):'')+'</div></div>'
+ const calc=$('#calc')
+ if(calc)calc.oninput=()=>{
+  const read=id=>{const n=$(id).value;return /^\d+(\.\d{1,2})?$/.test(n)?Math.round(Number(n)*100):NaN}
+  const e=read('#entry'),risk=read('#risk'),cap=read('#cap'),n=size(e,q.low,risk,cap)
+  $('#sizing').textContent=n===null?'请输入三个正数，最多两位小数，拟入场价须高于退出参考线。':e<=q.high||e>q.limit?'拟入场价不在本次突破区间，暂不计算。':n===0?'预算不足一股，跳过。':(state==='试仓候选'?'条件测算':'尚未触发，仅模拟')+' · 上限 '+n+' 股 · 占用 '+cash(e*n)+' · 跌至参考线的价差损失 '+cash((e-q.low)*n)
+ }
+}
+function calculator(){
+ return '<details id="calc"><summary>按剩余风险预算试算股数</summary><p>只算新增整股，全部金额用美元。先扣除原有风险和同类持仓占用，预留交易成本。输入仅留在本页面，切换标的后清空。</p><div class="fieldsTrade">'+[['entry','拟入场价'],['risk','可承受价差损失'],['cap','剩余投入上限']].map(([id,k])=>'<label>'+k+'<input id="'+id+'" inputmode="decimal" autocomplete="off" placeholder="美元"></label>').join('')+'</div><output id="sizing" aria-live="polite"></output><small>股数取风险预算 ÷（入场价 − 前 10 日低点）和投入上限 ÷ 入场价两者较小值，向下取整。参考线不保证成交，跳空、滑点和费用可能扩大损失。</small></details>'
+}
+function select(i){
+ current=shown[i].id;try{history.replaceState(null,'','#'+encodeURIComponent(current))}catch{}render()
+}
+async function init(){
+ const embedded=$('#data-trade')
+ db=embedded?JSON.parse(embedded.textContent):await (await fetch('trade.json')).json()
+ $('#filter').innerHTML+=states.map(t=>'<option>'+t+'</option>').join('')
+ $('#time').textContent='快照 '+db.at+'（北京） · 业绩与行情分开更新'
+ for(const key of ['market','filter','query'])$('#'+key).oninput=()=>{current='';render()}
+ $('#list').onclick=e=>{const b=e.target.closest('button');if(b)select(+b.dataset.i)}
+ $('#choose').onchange=()=>select(+$('#choose').value)
+ $('#reset').onclick=()=>{$('#market').value='全部市场';$('#filter').value=$('#query').value='';render()}
+ document.querySelectorAll('[data-held]').forEach(b=>b.onclick=()=>{held=b.dataset.held==='1';document.querySelectorAll('[data-held]').forEach(x=>x.setAttribute('aria-pressed',x===b));render()})
+ const id=location.hash.slice(1),r=db.rows.find(x=>x.id===id)
+ if(r){current=r.id;$('#market').value=r.market}
+ render()
+ const check=()=>{if(shown.some(r=>decide(r,Date.now())!==r.state))render()}
+ setInterval(check,60000);window.addEventListener('focus',check)
+}
+init().catch(e=>{console.error(e);$('#plan').textContent='未取得交易快照，暂停判断。请重新打开本页。';$('#choose').hidden=true})
+</script></html>
