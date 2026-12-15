@@ -1,0 +1,82 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>美股另类数据 · 异动手记</title>
+<style>
+*{box-sizing:border-box}body{margin:0;--ink:#152c49;--sub:#536a83;--line:#dce5ee;--blue:#234bc4;background:#f0f4f9;color:var(--ink);font:15px/1.72 "Microsoft YaHei",sans-serif}
+main,header div{width:min(1140px,93%);margin:auto}header{background:#142b47;color:white}header div,nav,.between,.switch,.tray{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header div{min-height:63px}header b{font-size:20px;letter-spacing:1px}header span{font:13px Consolas,monospace;color:#aac5ec}header a{margin-left:auto;color:white}
+h1{font-size:30px;margin:24px 0 0}h2{font-size:22px;margin:0 0 5px}h3{font-size:17px;margin:10px 0 3px}p{margin:3px 0 13px;color:var(--sub)}small,.small,footer{font-size:13px;color:var(--sub)}a{color:var(--blue);text-underline-offset:4px}button{cursor:pointer;border:1px solid #ced8e6;border-radius:7px;background:white;padding:7px 14px;font:inherit;font-size:14px;color:var(--ink)}button:hover{border-color:var(--blue)}:focus-visible{outline:3px solid #df8b2e}.on{background:var(--blue);color:white;border-color:var(--blue)}
+nav{margin:18px 0}nav button{flex:1;text-align:left;padding:14px 18px;font-size:16px;font-weight:600}nav button span{display:block;font:13px Consolas,monospace;margin-bottom:4px;opacity:.82}
+.card,.hero{border-radius:13px;background:white;padding:22px 25px;border:1px solid var(--line);margin:16px 0;overflow:hidden}.hero{background:#193452;color:white}.hero p,.hero small{color:#d3e0f3}.hero b{font:600 28px Consolas,monospace;display:block;margin:6px 0}.tray{gap:20px;border-top:1px solid #406081;padding-top:13px}.tray>div{flex:1;min-width:180px}.between{justify-content:space-between}.switch{gap:5px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}td,th{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--sub);font-weight:500;font-size:13px}tr:last-child td{border-bottom:none}tbody tr:hover{background:#f2f6fd}.wrap{white-space:normal;min-width:220px;max-width:380px;font-size:13px;overflow-wrap:anywhere}td button{padding:3px 9px}td small{display:block}.up{color:#057167}.down{color:#a84420}.note{padding:13px 16px;background:#e3edf9;border-left:3px solid #2852c6;color:#304d72;margin:14px 0}.track{height:16px;background:linear-gradient(to right,#edf2f9 49.8%,#87a1be 49.8% 50.2%,#edf2f9 50.2%);position:relative}.track i{position:absolute;background:#007d71;height:100%}.track i.loss{background:#c4663d}.plot{display:grid;grid-template-columns:88px 1fr 88px;align-items:center;gap:10px;margin:16px 0}.plot b{text-align:right;font:600 16px Consolas,monospace}.section{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}details{margin:10px 0}summary{cursor:pointer;color:#234bc4}footer{padding:13px 0 30px}.badge{color:#a84420;background:#fff0df;padding:4px 8px;font-size:12px;border-radius:6px}.status{font-size:13px;color:var(--sub)}
+@media(max-width:720px){h1{font-size:24px}h2{font-size:19px}.hero,.card{padding:15px}.tray{gap:8px}.tray>div{min-width:110px}.hero b{font-size:21px}nav{gap:5px}nav button{padding:10px 7px;font-size:13px;white-space:nowrap;text-align:center}nav button span{font-size:11px}td,th{padding:8px 6px;font-size:13px}.plot{grid-template-columns:60px 1fr 72px;gap:7px}.plot b{font-size:14px}.switch button{padding:6px 9px}header span{display:none}}
+</style>
+<header><div><b>异动手记</b><span>/ US ALTERNATIVE DATA</span><a href="index.html">← 返回观察台</a></div></header>
+<main><h1>美股另类数据</h1><p>按数据与公司经营的关联程度排列。每个假设都附有下一步核查方法。</p>
+<nav><button data-mode="fed"><span>01 / FEDERAL</span>联邦合同</button><button data-mode="med"><span>02 / MEDTECH</span>器械准入</button><button data-mode="air"><span>03 / TRAVEL</span>航空客流</button></nav>
+<div class="between"><div id="status" class="status"></div><button id="csv" disabled>导出当前数据</button></div><div id="content">读取美国市场快照…</div>
+<footer>时间戳为北京时间，统计区间采用各来源的业务日期。原始记录可能延后披露或修订。美股模块尚未做超额收益回测，不提供交易指令。<br><a href="us.json">当前快照</a>　<a href="https://github.com/yisun1994/signal-ledger/commits/gh-pages/us.json">版本历史</a>　<a href="research.html">其他市场的信号验证</a></footer></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
+const pct=(a,b)=>b>0?(a/b-1)*100:null,p=n=>n==null?'基数不足':(n>0?'+':'')+n.toFixed(1)+'%',money=n=>(n/1e8).toFixed(2),int=n=>n.toLocaleString('en-US'),periods=v=>v.periods.map(w=>w.join(' 至 ')).join('　对比　')
+const samples=['PLTR','MMS','TYL'],label={PLTR:'Palantir',MMS:'Maximus',TYL:'Tyler Technologies',BSX:'Boston Scientific',ISRG:'Intuitive Surgical',SYK:'Stryker',ABT:'Abbott',DXCM:'Dexcom',MDT:'Medtronic',RMD:'ResMed',PODD:'Insulet'}
+let db,g,mode,chosen='PLTR',med='ISRG',ex=false,exportRows=[]
+const card=s=>'<section class="card">'+s+'</section>'
+const kpi=(k,v)=>'<div><small>'+k+'</small><b>'+v+'</b></div>'
+const hero=(title,desc,values)=>'<div class="hero"><h2>'+title+'</h2><p>'+desc+'</p><div class="tray">'+values.join('')+'</div></div>'
+const table=(head,body)=>'<div class="scroll"><table><thead><tr>'+head.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+body.join('')+'</tbody></table></div>'
+const cell=n=>'<td class="'+(n==null?'':n>=0?'up':'down')+'">'+p(n)+'</td>'
+const btn=(k,a)=>'<button data-symbol="'+k+'" class="'+(a===k?'on':'')+'">'+k+'</button>'
+const plot=rows=>{const max=Math.max(1,...rows.map(r=>Math.abs(r[1]||0)));return rows.map(([k,n])=>'<div class="plot"><span>'+k+'</span><div class="track"><i class="'+(n<0?'loss':'')+'" style="'+(n<0?'right':'left')+':50%;width:'+Math.abs(n||0)*50/max+'%"></i></div><b>'+p(n)+'</b></div>').join('')}
+const status=v=>v?.at?'上次成功 '+esc(v.at)+(v.failed?' <span class="badge">本轮失败，沿用旧值</span>':''):'没有有效记录'
+function federal(){
+ const list=samples.map(s=>g[s]).filter(v=>v?.stats)
+ if(!list.length)return '暂时没有完整合同数据。'
+ let d=list.find(v=>v.symbol===chosen)||list[0], [a,b]=d.stats
+ chosen=d.symbol
+ const key=ex?'remaining':'net'
+ exportRows=[['代码','起始','结束','收款主体','机构','合同ID','净承诺美元'],...list.flatMap(v=>v.stats.flatMap((s,i)=>s.awards.map(t=>[v.symbol,...v.periods[i],t.name,t.agency,t.id,t.net/100])))]
+ return hero(chosen+' · '+label[chosen],periods(d),[kpi('窗口净承诺 · 百万美元',money(a.net)),kpi('同比变化',p(pct(a.net,b.net))),kpi('两期各去最大合同后',p(pct(a.remaining,b.remaining))),kpi('有正净额的机构数',b.agencies+' → '+a.agencies)])+
+ card('<div class="between"><h2>增长有多依赖大单？</h2><div class="switch"><button data-ex="0" class="'+(!ex?'on':'')+'">全部样本</button><button data-ex="1" class="'+(ex?'on':'')+'">剔除各期最大合同</button></div></div>'+plot(list.map(v=>[v.symbol,pct(v.stats[0][key],v.stats[1][key])]))+
+ table(['点击公司','本期 · 百万美元','上年同期','同比','正净额合同数¹','上次成功'],list.map(v=>{const [s,t]=v.stats;return '<tr><td>'+btn(v.symbol,chosen)+'</td><td>'+money(s[key])+'</td><td>'+money(t[key])+'</td>'+cell(pct(s[key],t[key]))+'<td>'+t.positive+' → '+s.positive+'</td><td>'+status(v)+'</td></tr>'}))+
+ '<small>¹ 合同数使用未剔除口径。'+samples.filter(k=>!g[k]?.stats).map(k=>k+' 暂缺。').join('')+'各公司独立更新，点击代码查看所属窗口。</small>')+
+ card('<h2>'+chosen+' · 核对资金来源</h2><p>在窗口内按合同 ID 合并正负变更，以净额排序。点合同号可核对历次变更。原站合同总额覆盖的时间更长。</p>'+
+ table(['合同号','授予机构','净额 · 百万美元'],a.awards.slice(0,6).map(t=>'<tr><td><a target="_blank" rel="noopener" href="https://www.usaspending.gov/award/'+encodeURIComponent(t.id)+'/">'+esc(t.id.split('_')[2])+'</a></td><td class="wrap">'+esc(t.agency)+'</td><td>'+money(t.net)+'</td></tr>'))+
+ '<div class="note">把新增承诺按机构拆开，再核对下季政府业务收入与回款。若只是续签日期提前、合同编号更换或转包改直签，增长信号就会减弱。</div><details><summary>匹配与排除规则</summary><p>使用 <a href="https://api.usaspending.gov/docs/endpoints">USAspending</a> 主合同 A–D 类变更记录，按收款方 UEI 限定样本，剔除由 Department of Defense / War 授予的记录。过滤前按季度窗口与月度汇总接口复核。以记录行动日期为准，选取结束至少 35 天的连续三个完整月。各期单独扣减净额最大的一份正额合同，可能对应不同合同。净承诺金额不是现金支付、合同上限或确认收入。未覆盖经销、分包、未匹配子公司及延迟披露。</p><p>本期及同期收款主体 · '+esc([...new Set([...a.awards,...b.awards].map(x=>x.name))].join(' / '))+'<br>UEI · '+esc(d.ueis.join(' / '))+'</p></details>')
+}
+function medical(){
+ const v=g.med;if(!v?.rows)return '暂时没有完整器械数据。'
+ const {stats:[a,b]}=v.rows.find(r=>r.symbol===med)
+ exportRows=[['代码','决定日','K号','产品代码','申报人','产品'],...v.rows.flatMap(r=>r.stats.flatMap(s=>s.records.map(t=>[r.symbol,t.date,t.key,t.code,t.applicant,t.name])))]
+ return hero(med+' · '+label[med],periods(v),[kpi('510(k) 记录 · 同期 → 本期',b.count+' → '+a.count),kpi('不同产品代码数',b.codes+' → '+a.codes),kpi('FDA 数据更新日',esc(v.updated))])+
+ card('<h2>准入数量与产品覆盖面</h2><p>'+status(v)+' · 点击公司查看本期记录。数量变化与代码覆盖变化可能相反。</p>'+table(['公司','本期件数','上年同期','件数变化','产品代码数 · 同期 → 本期'],v.rows.map(r=>{let [s,t]=r.stats;return '<tr><td>'+btn(r.symbol,med)+'</td><td>'+s.count+'</td><td>'+t.count+'</td><td>'+(s.count>t.count?'+':'')+(s.count-t.count)+'</td><td>'+t.codes+' → '+s.codes+'</td></tr>'}))+'<div class="note">优先查准入和代码覆盖都在增加的公司。对照经销商目录、医院采购和下一季产品线收入。软件升级或同品类迭代也会形成新记录。</div>')+
+ card('<h2>'+med+' · 本期记录</h2>'+table(['决定日','FDA 原文','代码','产品及申报主体'],a.records.map(t=>'<tr><td>'+esc(t.date)+'</td><td><a href="https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfpmn/pmn.cfm?ID='+encodeURIComponent(t.key)+'" target="_blank" rel="noopener">'+esc(t.key)+'</a></td><td>'+esc(t.code)+'</td><td class="wrap">'+esc(t.name)+'<br><small>'+esc(t.applicant)+'</small></td></tr>'))+
+ '<p class="small">数据来自 <a href="https://open.fda.gov/apis/device/510k/">openFDA</a>，按 510(k) 决定日期、SESE 代码及申请人名称关键词识别，K 号去重。MDT 排除名称包含 MiniMed 的记录。未核实每个主体的实时股权，存在漏计和误配。产品代码数反映分类覆盖，不能据此计算新增产品销量。仅用于企业研究。</p>')
+}
+function travel(){
+ const v=g.air;if(!v?.windows)return '暂时没有完整客流数据。'
+ const w=v.windows
+ exportRows=[['天数','起始','截止','同期截止','当期人次','同期人次','变化%'],...w.map(s=>[s.n,s.start,v.end,s.previous,s.now,s.prior,pct(s.now,s.prior)])]
+ return hero('TSA · 美国机场安检客流','截至 '+esc(v.end)+' · 对照向前平移 364 天的相同星期组合。',w.map(s=>kpi(s.n+' 天客流变化',p(pct(s.now,s.prior)))))+
+ card('<h2>短期变化能否持续？</h2><p>'+status(v)+'</p>'+plot(w.map(s=>[s.n+' 天',pct(s.now,s.prior)]))+table(['天数','开始','当期人次','同期人次','同期截至','变化'],w.map(s=>'<tr><td>'+s.n+'</td><td>'+esc(s.start)+'</td><td>'+int(s.now)+'</td><td>'+int(s.prior)+'</td><td>'+esc(s.previous)+'</td>'+cell(pct(s.now,s.prior))+'</tr>'))+
+ '<div class="note">观察 DAL、UAL、LUV 时，先把客流变化与运力计划对比。若运力扩张快于客流，继续核对票价、客座率和单位收入。燃油成本可能抵消需求变化。</div><p class="small">来自 <a href="https://www.tsa.gov/travel/passenger-volumes">美国运输安全管理局</a>。统计安检人次，非独立乘客，也不区分航司。364 天对齐星期，仍受天气、节假日错位及安检覆盖变化影响。</p>')
+}
+function show(){
+ if(!db)return
+ mode=location.hash.slice(1);if(!['med','air'].includes(mode))mode='fed'
+ document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode))
+ $('#status').innerHTML='最近运行 '+esc(db.at)+' · 数据按来源独立更新'+(Object.values(g).some(x=>x.failed)?' <span class="badge">部分数据使用上次快照</span>':'')
+ exportRows=[]
+ $('#content').innerHTML=({fed:federal,med:medical,air:travel})[mode]()
+ $('#csv').disabled=!exportRows.length
+}
+document.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ if(b.dataset.mode)location.hash=b.dataset.mode
+ if(b.dataset.symbol){if(mode==='med')med=b.dataset.symbol;else chosen=b.dataset.symbol;show()}
+ if(b.dataset.ex!=null){ex=b.dataset.ex==='1';show()}
+}
+$('#csv').onclick=()=>{
+ const cell=v=>'"'+(typeof v==='string'&&/^\s*[+=@-]/.test(v)?"'":"")+String(v??'').replaceAll('"','""')+'"'
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+exportRows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='us-'+mode+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+onhashchange=show
+fetch('us.json',{cache:'no-store'}).then(r=>r.json()).then(v=>{db=v;g=v.groups;show()}).catch(()=>{$('#content').textContent='暂时无法读取快照，请稍后刷新。'})
+</script></html>
