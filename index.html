@@ -16,13 +16,14 @@ article{position:sticky;top:10px}.intro{background:#183453;color:white;padding:2
 @media(max-width:1080px){.grid{grid-template-columns:1fr 1fr}.row{gap:9px;padding:11px;grid-template-columns:38px 1fr auto}#metrics button{padding:12px}.intro,.copy{padding:16px}.spec b{font-size:18px}.row .badge{display:block;width:max-content;margin:3px 0}}
 @media(max-width:790px){header span{display:none}header strong{font-size:17px}header>div{height:56px;gap:6px}header button,header a{font-size:12px}header svg{width:27px}.grid{display:block}article{display:none;position:static}.reading article,.reading #back{display:block}.reading .ctrl,.reading #metrics,.reading #list,.reading .meta{display:none}.meta{margin:16px 0 12px;gap:9px}.meta button{padding:4px 9px}#metrics{grid-template-columns:1fr 1fr;margin-bottom:12px}#metrics button{border-bottom:1px solid var(--border);padding:10px;font-size:13px}#metrics b{font-size:21px}#metrics small{font-size:11px}h1{font-size:24px}.ctrl{gap:8px}.ctrl .flex,nav{width:100%;gap:5px}.ctrl input{flex:1;width:0;min-width:94px}.ctrl button,.ctrl select,.ctrl input{padding:7px;font-size:12px}#filter{max-width:100px}.row{grid-template-columns:29px 1fr auto}.num{font-size:18px}.row b{font-size:15px}.row p{font-size:12px}.tail{font-size:13px}.row small{font-size:11px}.tail time{font-size:11px}.intro .spec b{font-size:16px}#back{margin:14px 0}.row .badge{display:inline-block;margin:0 0 0 4px}dialog{padding:14px}td,th{font-size:12px}h2{font-size:21px}}@media(max-width:405px){.row .badge{display:block;margin:3px 0}#metrics small{font-size:10px}header>div{gap:3px}.ctrl .flex{flex-wrap:wrap}}
 .lab{display:flex;flex-wrap:wrap;gap:16px;padding:0 0 15px;font-weight:bold}.lab a{font-size:14px;border-bottom:2px solid #bacdf5}@media(max-width:790px){.lab{justify-content:flex-start;gap:7px 15px}.lab a{font-size:12px}.reading .lab{display:none}}</style>
-<header><div><svg width="34" height="32" viewBox="0 0 36 34" aria-hidden="true"><path d="M2 29V17M11 29V10M20 29V16M29 29V7" stroke="#93b1ff" stroke-width="4"/><path d="M1 11L11 4L20 10L32 2" fill="none" stroke="#79e3d4" stroke-width="2.5"/></svg><strong>异动手记</strong><span>SIGNAL LEDGER</span><a href="archive.html">研究档案</a><button id="health">更新记录</button><button id="method">评分方法</button></div></header>
+<link rel="stylesheet" href="ledger.css">
+<body class="page-index"><header><div class="mast"><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 29V20M13 29V14M22 29V19M31 29V11" stroke="#7cd9cd" stroke-width="4"/><path d="M2 14L13 6L22 11L31 4" fill="none" stroke="white" stroke-width="2.5"/><circle cx="31" cy="4" r="3" fill="#ffca71"/></svg>异动手记</a><div class="sections" role="navigation" aria-label="主导航"><a href="index.html" aria-current="page">观察台</a><a href="research.html">信号验证</a><a href="us.html">美股数据</a><a href="compute.html">AI 算力</a></div><aside><a href="archive.html">研究档案</a><button id="health">更新记录</button><button id="method">评分方法</button></aside></div></header>
 <main><div class="meta"><div><h1>另类数据观察台</h1><p id="time">正在读取最近一次采集结果…</p></div><div class="flex"><button id="status">检查数据源</button><button id="refresh">刷新</button></div></div>
-<div class="lab"><a href="compute.html">AI 算力 ↗</a><a href="us.html">美股数据 ↗</a><a href="research.html#live">上线跟踪 ↗</a><a href="research.html#history">历史回放 ↗</a><a href="research.html#projects">环评项目 ↗</a></div>
+
 <div id="metrics" class="panel"></div>
 <div class="ctrl"><nav><button id="all">全部</button><button id="fav">☆ 自选</button><button id="fresh">本次新增</button><select aria-label="信号分类" id="filter"><option value="">全部类型</option></select></nav>
-<div class="flex"><input type="search" id="q" aria-label="搜索" placeholder="公司、代码、行业或项目"><select id="sort" aria-label="排序"><option>优先级</option><option>最近发现</option><option>最新发生</option><option>公示将到期</option></select><button id="csv">导出 CSV</button></div></div>
-<button id="back">← 返回列表</button><div class="grid"><div id="list" class="panel"><div class="head"><span id="count">线索</span><span>筛选分 · 非收益预测</span></div><div id="rows"></div><div class="flex pager"><button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button></div></div><article class="panel" aria-live="polite"></article></div>
+<div class="flex"><input type="search" id="q" aria-label="搜索" placeholder="搜索公司、代码、行业或项目"><select id="sort" aria-label="排序"><option>优先级</option><option>最近发现</option><option>最新发生</option><option>公示将到期</option></select><button id="csv">导出 CSV</button></div></div>
+<button id="back">← 返回列表</button><div class="grid"><div id="list" class="panel"><div class="head"><span id="count">线索</span><span>按规则评分，非收益预测</span></div><div id="rows"></div><div class="flex pager"><button id="prev">上一页</button><small id="page"></small><button id="next">下一页</button></div></div><article class="panel" aria-live="polite"></article></div>
 </main><footer>公开信息研究 · 仅对候选项目、公告标题和月度数据做规则筛选。未核实市场预期，未做收益回测。时间均为北京时间，自选保存在当前浏览器。<br><a target="_blank" rel="noopener" href="https://github.com/yisun1994/signal-ledger">源代码</a>　<a target="_blank" rel="noopener" href="https://github.com/yisun1994/signal-ledger/actions/workflows/refresh.yml">自动更新任务</a>　<a href="feed.json">数据快照</a></footer>
 <dialog><div class="pair"><h2 id="dialogTitle"></h2><button onclick="this.closest('dialog').close()">关闭</button></div><div id="dialogBody"></div></dialog>
 <script>
@@ -66,7 +67,7 @@ function render(reset=true){
  rows.sort((a,b)=>order(a,b)||score(b)-score(a)||b.date.localeCompare(a.date)||a.id.localeCompare(b.id))
  let total=Math.max(1,Math.ceil(rows.length/size));page=Math.min(page,total-1)
  let chunk=rows.slice(page*size,page*size+size)
- $('#count').textContent=rows.length+' 条 · '+(channel?({rev:'供应链月报',zj:'工程候选',cn:'公司公告'})[channel]:'全来源')
+ $('#count').textContent=rows.length+' 条线索 · '+(channel?({rev:'供应链月报',zj:'工程候选',cn:'公司公告'})[channel]:'全来源')
  $('#page').textContent=(page+1)+' / '+total;$('#prev').disabled=!page;$('#next').disabled=page+1>=total;$('#csv').disabled=!rows.length
  $('#rows').innerHTML=chunk.map(x=>'<button class="row" data-id="'+esc(x.id)+'"><span class="num">'+score(x)+'<span class="meter"><i style="width:'+score(x)+'%"></i></span></span><span class="mid"><b>'+(saved.has(x.code)?'★ ':'')+esc(x.name)+'</b><small>'+esc(x.code)+'</small><i class="badge '+(closed(x)||affected(x)||x.tag==='风险变化'?'warn':x.src==='zj'?'up':'')+'">'+esc(closed(x)?'公示结束':affected(x)?'口径待核':x.src==='cn'?'公司公告':x.tag)+'</i><p>'+esc(x.title)+'</p></span><span class="tail">'+esc(metric(x))+'<time>'+esc(when(x))+'</time></span></button>').join('')||'<div class="empty">'+(watch&&!saved.size?'打开线索后，点「加入自选」即可关注公司。':'没有匹配项，请调整筛选条件。')+'<br><button id="clear">清除筛选</button></div>'
  if(chunk.length)detail(chunk.find(x=>x.id===id)||chunk[0]);else $('article').innerHTML='<div class="empty">选择一条线索查看依据。</div>'
@@ -131,7 +132,7 @@ async function loadData(first=false){
  const stale=Date.now()-Date.parse(feed.at.replace(' ','T')+'+08:00')>8*3600000
  $('#status').textContent=(stale?'快照已延迟 · ':'')+live+'/4 来源可用　↗'
  $('#status').classList.toggle('bad',stale||live<4)
- $('#time').textContent='最近采集 '+feed.at+'　·　每 4 小时更新　·　北京时间'
+ $('#time').textContent='更新于 '+feed.at+'（北京） · 每 4 小时采集'
  try{localStorage.setItem('ledger-last',feed.at)}catch{}
  if(!same){
  let pick=$('#filter').value

@@ -11,15 +11,25 @@ nav{margin:23px 0 10px}nav button,.actions button{font-weight:bold}.on{backgroun
 dialog{color:var(--navy);width:min(740px,95vw);padding:23px;max-height:88vh;overflow:auto}dialog::backdrop{background:#10294480}.title{font-size:18px;font-weight:bold;margin:15px 0 5px}details{padding:10px 0}summary{cursor:pointer}footer{padding:15px 0 35px;font-size:13px;color:var(--mute)}.scroll{overflow:auto}.tip{font-size:12px;white-space:normal}.headnote{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center}
 @media(max-width:750px){header span{display:none}header strong{font-size:17px}.cards{grid-template-columns:1fr 1fr;gap:8px}.cards>div,.box,dialog{padding:13px}.cards b{font-size:22px}.chart{grid-template-columns:63px 1fr 81px;font-size:13px}button,input,select{font-size:13px;padding:7px 8px}h1{font-size:24px}.tools select{max-width:130px}.tools input{width:100%}td,th{padding:9px 6px}small,.muted{font-size:12px}.tools{gap:6px}nav{gap:6px}.actions{gap:4px}nav button{flex:1}nav button,.actions button{white-space:nowrap}}
 </style>
-<header><div><strong>异动手记</strong><span> / RESEARCH LAB</span><a href="index.html">← 返回观察台</a></div></header>
+<link rel="stylesheet" href="ledger.css">
+<body class="page-research"><header><div class="mast"><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 29V20M13 29V14M22 29V19M31 29V11" stroke="#7cd9cd" stroke-width="4"/><path d="M2 14L13 6L22 11L31 4" fill="none" stroke="white" stroke-width="2.5"/><circle cx="31" cy="4" r="3" fill="#ffca71"/></svg>异动手记</a><div class="sections" role="navigation" aria-label="主导航"><a href="index.html">观察台</a><a href="research.html" aria-current="page">信号验证</a><a href="us.html">美股数据</a><a href="compute.html">AI 算力</a></div></div></header>
 <main>
-<nav><button data-tab="live">上线跟踪</button><button data-tab="history">历史回放</button><button data-tab="projects">环评项目</button></nav>
-<div id="top"></div><div id="summary"></div>
-<div class="tools"><select id="market" aria-label="市场"></select><select id="kind" aria-label="类型"></select><input type="search" id="q" placeholder="公司、代码或项目" aria-label="搜索"><button id="clear">重置</button><button id="csv">导出 CSV</button></div>
+<div class="titlebar"><div id="top"></div><nav><button data-tab="live">信号跟踪</button><button data-tab="history">历史回放</button><button data-tab="projects">环评项目</button></nav></div>
+<div id="summary"></div>
+<div class="tools"><select id="market" aria-label="市场"></select><select id="kind" aria-label="类型"></select><input type="search" id="q" placeholder="搜索公司、代码或项目" aria-label="搜索"><button id="clear">重置</button><button id="csv">导出 CSV</button></div>
 <div id="result" aria-live="polite">正在读取快照…</div>
 <footer>仅用于研究。收益为未复权收盘价变化，未计分红、送转、费用、滑点或成交限制。不同事件的区间可能重叠，均值不代表可实现的组合收益。<br><a href="https://github.com/yisun1994/signal-ledger" target="_blank" rel="noopener">源代码与计算方法</a>　<a href="https://github.com/yisun1994/signal-ledger/actions/workflows/refresh.yml" target="_blank" rel="noopener">采集任务</a></footer>
 </main><dialog><div class="line"><strong>逐条复核</strong><button id="close">关闭</button></div><div id="detail"></div></dialog>
 <script>
+function labelTables(root){
+ for(const table of root.querySelectorAll('table')){
+  const head=Array.from(table.querySelectorAll('thead th'),x=>x.textContent)
+  table.classList.add('fields')
+  for(const row of table.querySelectorAll('tbody tr')){
+   Array.from(row.cells).forEach((cell,i)=>cell.dataset.label=head[i]||'')
+  }
+ }
+}
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const H=[1,5,20,60],mk={cn:'A 股公告',zj:'浙江候选',tw:'台股上市',otc:'台股上柜'}
 const card=(l,v,n)=>'<div><small>'+l+'</small><b>'+v+'</b><small>'+n+'</small></div>'
@@ -37,15 +47,17 @@ const options=(a,b)=>'<option value="">'+a+'</option>'+b.map(k=>'<option>'+esc(k
 function summary(){
  const p=tab==='projects',hist=tab==='history'
  if(p){
- $('#summary').innerHTML='<div class="audit">最近成功读取 '+esc(db.at||'暂无')+' · 本轮读取 '+db.pages+' 份公示，提取 '+db.scanned+' 条项目记录。'+(db.failures?'部分页面获取失败，保留已有记录。':'')+' <a href="https://www.mee.gov.cn/ywdt/gsgg/gongshi/" target="_blank" rel="noopener">生态环境部公示区 ↗</a></div>';return
+ $('#summary').innerHTML='<p>生态环境部公示 · 更新于 '+esc(db.at||'暂无')+' · 本轮读取 '+db.pages+' 份公示，提取 '+db.scanned+' 条项目记录。'+(db.failures?'部分页面获取失败，保留已有记录。':'')+' <a href="https://www.mee.gov.cn/ywdt/gsgg/gongshi/" target="_blank" rel="noopener">公示原文 ↗</a></p><p>只覆盖部级公示。同一项目按阶段分列，受理和拟审批不代表已获批、开工或形成订单。</p>';return
  }
  let s=stats(filtered,idx),pending=filtered.filter(x=>!x.days?.[idx+1]).length,missing=filtered.length-s.n-pending
- const lead=hist?'固定回放区间 2026-07-01 至 07-14 · '+db.count.toLocaleString()+' 条公告索引，命中 '+db.matched+' 条，同公司同日仅保留第一条。':'更新 '+esc(db.at)+' · 沪深 300 至 '+esc(db.asof.A||'暂无')+' · 台湾加权指数至 '+esc(db.asof.T||'暂无')
- $('#summary').innerHTML='<div class="headnote"><p>'+lead+'</p><div class="actions">'+H.map((h,i)=>'<button data-h="'+i+'" class="'+(idx===i?'on':'')+'">'+h+' 日</button>').join('')+'</div></div>'+
- '<div class="cards">'+card('第 '+H[idx]+' 日 · 有效样本',s.n+' / '+filtered.length,'未到期 '+pending+' · 缺价 '+missing)+card('平均超额',fmt(s.mean),'百分点 · 事件等权')+card('超额中位数',fmt(s.median),'百分点')+card('跑赢基准',s.rate,s.n?s.w+' 条跑赢，平手不计':'等待有效样本')+'</div>'+
+ const lead=hist?'2026 年 7 月 1 日至 14 日 · '+db.count.toLocaleString()+' 条公告中命中 '+db.matched+' 条，同公司同日仅保留首条。':'<span class="summaryDate">更新于 '+esc(db.at)+'</span><span class="summaryDate">沪深 300 截至 '+esc(db.asof.A||'暂无')+'</span><span class="summaryDate">台湾加权截至 '+esc(db.asof.T||'暂无')+'</span>'
+ const action='<div class="actions"><span>观察周期</span>'+H.map((h,i)=>'<button data-h="'+i+'" aria-pressed="'+(idx===i)+'" class="'+(idx===i?'on':'')+'">'+h+' 日</button>').join('')+'</div>'
+ const metrics=s.n?'<div class="cards">'+card('有效样本',s.n+' / '+filtered.length,'未到期 '+pending+' · 缺价 '+missing)+card('平均超额收益',fmt(s.mean),'百分点 · 等权平均')+card('超额收益中位数',fmt(s.median),'百分点')+card('跑赢基准的比例',s.rate,s.w+' 条跑赢，平手不计')+'</div>':
+ filtered.length?'<section class="waiting"><div><strong>'+filtered.length+'</strong> 条信号<span>未到期 '+pending+' 条 · 缺价 '+missing+' 条</span></div><p>暂时没有第 '+H[idx]+' 个交易日的收益数据。<br>行情更新后自动补齐，未到期记录不计入统计。</p>'+(!hist?'<button data-tab="history">查看历史回放 →</button>':'')+'</section>':''
+ $('#summary').innerHTML='<div class="headnote"><p>'+lead+'</p>'+action+'</div>'+metrics+
  (db.errors?.length?'<p class="notice">部分行情待补 · '+esc(db.errors.join(' / '))+'</p>':'')+
- (hist?'<div class="audit">这是用现有公司库回看历史公告的区间样本，存在幸存者偏差。只覆盖两周，不能据此推断长期收益。风险类按股价原方向统计，没有反向做空。</div>':!s.n?'<div class="audit">尚无所选周期的有效结果。按各市场交易日自动补齐，未到期不计算为零。<button class="links" data-tab="history">查看已完成的历史回放 →</button></div>':'')+
- '<details><summary>如何计算 · 数据口径和局限</summary><p>历史样本使用东方财富展示日期，上线后用平台首次收录日期，月报以收录日为准。取其后首个基准交易日收盘为 T0，第 N 个后续基准交易日收盘为终点。个股和基准分别计算（终点收盘 ÷ T0 收盘 − 1）× 100，两者相减得到超额百分点。停牌或缺行情不换日，空值不加入统计。上线样本保留每条独立 ID，同公司多条事件可能相关。</p><p>A 股以沪深 300 为基准，含北交所。台股上市及上柜统一以台湾加权指数作宽基对照。两者都存在市值、行业和板块偏差。未复权价格会受除权除息影响。价格来自东方财富、腾讯、台湾证交所与柜买中心。分数为首次采集的基础规则分，不含时效与后续修正。</p></details>'
+ (hist?'<p class="caveat">样本仅覆盖两周，使用当前公司库回看，存在幸存者偏差。风险事件按股价原方向计算。</p>':'')+
+ '<details><summary>计算方法与局限</summary><p>历史样本使用东方财富展示日期，上线后用平台首次收录日期，月报以收录日为准。取其后首个基准交易日收盘为 T0，第 N 个后续基准交易日收盘为终点。个股和基准分别计算（终点收盘 ÷ T0 收盘 − 1）× 100，两者相减得到超额百分点。停牌或缺行情不换日，空值不加入统计。上线样本保留每条独立 ID，同公司多条事件可能相关。</p><p>A 股以沪深 300 为基准，含北交所。台股上市及上柜统一以台湾加权指数作宽基对照。两者都存在市值、行业和板块偏差。未复权价格会受除权除息影响。价格来自东方财富、腾讯、台湾证交所与柜买中心。分数为首次采集的基础规则分，不含时效与后续修正。</p></details>'
 }
 function render(){
  if(!db)return
@@ -55,33 +67,43 @@ function render(){
  summary()
  const count=filtered.length,n=Math.max(1,Math.ceil(count/size));page=Math.min(page,n-1)
  const chunk=filtered.slice(page*size,page*size+size)
+ const waiting=!p&&count>0&&!filtered.some(r=>r.returns[idx])
  let html=''
  if(!p&&filtered.some(r=>r.returns.some(Boolean))){
  const all=H.map((h,i)=>stats(filtered,i)),max=Math.max(.01,...all.map(s=>Math.abs(s.mean||0)))
- html+='<div class="box"><h2>各周期平均超额 <small>　单位为百分点 · 零点居中</small></h2>'+all.map((s,i)=>'<div class="chart"><span>'+H[i]+' 日 <small>('+s.n+')</small></span><div class="axis"><i class="'+(s.mean<0?'down':'')+'" style="width:'+Math.abs(s.mean||0)*50/max+'%;'+(s.mean<0?'right':'left')+':50%"></i></div><b class="'+tint(s.mean)+'">'+fmt(s.mean)+'</b></div>').join('')+'</div>'
+ html+='<button class="jump" id="jump">跳到信号明细（'+count+' 条） ↓</button><div class="compare"><div class="box"><h2>各周期平均超额 <small>单位为百分点</small></h2>'+all.map((s,i)=>'<div class="chart '+(i===idx?'current':'')+'"><span>'+H[i]+' 日 <small>('+s.n+')</small></span><div class="axis"><i class="'+(s.mean<0?'down':'')+'" style="width:'+Math.abs(s.mean||0)*50/max+'%;'+(s.mean<0?'right':'left')+':50%"></i></div><b class="'+tint(s.mean)+'">'+fmt(s.mean)+'</b></div>').join('')+'<p class="legendText">括号内是有效样本数。以中线为零，向右为跑赢基准，向左为跑输。</p></div>'
  const groups=[...new Set(filtered.map(x=>x.tag))].map(t=>[t,stats(filtered.filter(r=>r.tag===t),idx)]).sort((a,b)=>b[1].n-a[1].n)
- html+='<div class="box"><h2>按信号类型比较 · '+H[idx]+' 日</h2><table><thead><tr><th>类型</th><th>有效样本</th><th>平均超额</th><th>中位数</th><th>跑赢比例</th></tr></thead><tbody>'+groups.map(([g,s])=>'<tr><td><button class="links" data-kind="'+esc(g)+'">'+esc(g)+'</button></td><td>'+s.n+(s.n<10?' <small>样本少</small>':'')+'</td><td>'+fmt(s.mean)+'</td><td>'+fmt(s.median)+'</td><td>'+s.rate+'</td></tr>').join('')+'</tbody></table></div>'
+ html+='<div class="box"><h2>按信号类型比较 · '+H[idx]+' 日</h2><table><thead><tr><th>类型</th><th>有效样本</th><th>平均超额</th><th>中位数</th><th>跑赢比例</th></tr></thead><tbody>'+groups.map(([g,s])=>'<tr><td><button class="links" data-kind="'+esc(g)+'">'+esc(g)+'</button></td><td>'+s.n+(s.n<10?' <small>样本少</small>':'')+'</td><td>'+fmt(s.mean)+'</td><td>'+fmt(s.median)+'</td><td>'+s.rate+'</td></tr>').join('')+'</tbody></table></div></div>'
  }
- html+='<div class="box"><h2>'+(p?'项目记录':'信号明细')+' <small>'+count+' 条 · '+(p?'按公示日期排列':'点公司名复核收盘价')+'</small></h2><table><thead><tr>'+(p?'<th>公示日期</th><th>进度</th><th>项目</th><th>建设单位及地点</th><th>原文</th>':'<th>公司</th><th>信号</th><th>'+(tab==='live'?'首次收录':'公告日期')+'</th><th>起算日</th><th>个股</th><th>基准</th><th>超额 (百分点)</th>')+'</tr></thead><tbody>'
+ html+='<div class="box records '+(p?'projects':waiting?'awaiting':'performance')+'"><h2>'+(p?'项目记录':'信号明细')+' <small>'+count+' 条 · '+(p?'按公示日期排列':'点击公司查看详情')+'</small></h2><table><thead><tr>'+(p?'<th>公示日期</th><th>进度</th><th>项目</th><th>建设单位及地点</th><th>原文</th>':waiting?'<th>公司</th><th>类型</th><th>事件</th><th>收录日期</th><th>进度</th>':'<th>公司</th><th>信号</th><th>'+(tab==='live'?'首次收录':'公告日期')+'</th><th>起算日</th><th>个股</th><th>基准</th><th>超额 (百分点)</th>')+'</tr></thead><tbody>'
  html+=chunk.map((r,i)=>{
  if(p)return '<tr><td>'+esc(r.date)+'</td><td>'+esc(r.stage)+'</td><td class="long">'+esc(r.title)+'</td><td class="long">'+esc(r.unit)+'<br><small>'+esc(r.area)+'</small></td><td>'+link(r.url,'公示')+'</td></tr>'
  const v=r.returns[idx]
+ if(waiting)return '<tr><td><button class="links" data-row="'+(page*size+i)+'">'+esc(r.name)+'<small>'+esc(r.code)+'</small></button></td><td><span class="tag">'+esc(r.tag)+'</span></td><td class="event">'+esc(r.title)+'</td><td>'+esc(r.when.slice(0,10))+'</td><td><span class="phase">'+(r.days?.[idx+1]?'行情缺失':r.days?.[0]?'观察中':'未到期')+'</span></td></tr>'
  return '<tr><td><button class="links" data-row="'+(page*size+i)+'">'+esc(r.name)+'<br><small>'+esc(r.code)+'</small></button></td><td>'+esc(r.tag)+'</td><td>'+esc(r.when.slice(0,10))+'</td><td>'+(r.days?.[0]||'待收盘')+'</td><td>'+fmt(v?.asset,'%')+'</td><td>'+fmt(v?.benchmark,'%')+'</td><td class="'+tint(v?.excess)+'">'+(v?fmt(v.excess):r.days?.[idx+1]?'行情缺失':'未到期')+'</td></tr>'
  }).join('')
  html+='</tbody></table>'+(count?'':'<p>没有匹配记录。</p>')+'</div><div class="line"><button id="prev" '+(!page?'disabled':'')+'>上一页</button><small>'+(page+1)+' / '+n+'</small><button id="next" '+(page>=n-1?'disabled':'')+'>下一页</button></div>'
- $('#result').innerHTML=html;$('#csv').disabled=!count
+ $('#result').innerHTML=html;labelTables($('#result'));$('#csv').disabled=!count
 }
 function detail(r){
  $('#detail').innerHTML='<div class="title">'+esc(r.name)+'　'+esc(r.code)+'</div><p>'+esc(r.title)+'</p><p>'+esc(r.when)+'　'+mk[r.src]+' · 基础分 '+r.score+'　'+link(r.url,'来源')+'</p><div class="scroll"><table><thead><tr><th>节点</th><th>日期</th><th>个股收盘</th><th>'+(['tw','otc'].includes(r.src)?'台湾加权':'沪深 300')+'</th><th>超额 (百分点)</th></tr></thead><tbody>'+[0,...H].map((h,i)=>'<tr><td>T+'+h+'</td><td>'+(r.days?.[i]||'待更新')+'</td><td>'+(r.series?.[i]?.[0]??'—')+'</td><td>'+(r.series?.[i]?.[1]??'—')+'</td><td>'+fmt(r.returns[i-1]?.excess)+'</td></tr>').join('')+'</tbody></table></div><p>个股用当地货币计价，基准为指数点位。日期只按交易日推进。</p>'
+ if(!r.days?.[0]&&!r.returns.some(Boolean)){
+  const table=$('#detail .scroll')
+  table.nextElementSibling.remove()
+  table.className='note'
+  table.textContent='待起算。收录后首个基准交易日的收盘价作为起点，随后跟踪第 1、5、20 和 60 个交易日。'
+ }else labelTables($('#detail'))
  if(!$('dialog').open)$('dialog').showModal()
+ $('dialog').scrollTop=0
 }
 async function start(){
  let ticket=++token;db=null;page=0
  const [mode,code]=location.hash.slice(1).split('/')
  tab=['history','projects'].includes(mode)?mode:'live'
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab))
- $('#top').innerHTML=tab==='projects'?'<h1>环评项目观察</h1><p>跟踪生态环境部公示区的项目进度，只覆盖部级公开样本。受理和拟审批不代表获批、开工或上市公司订单。同项目不同阶段分别保留。</p>':tab==='history'?'<h1>历史公告回放</h1>':'<h1>上线后的信号表现</h1>'
+ $('#top').innerHTML=tab==='projects'?'<h1>环评项目</h1>':tab==='history'?'<h1>历史回放</h1>':'<h1>信号跟踪</h1>'
  $('#summary').innerHTML='';$('#result').textContent='加载中…';$('#csv').disabled=true;$('#q').value=''
+ if($('dialog').open)$('dialog').close()
  $('#market').hidden=tab==='projects'
  const key={live:'tracking',history:'replay-scored',projects:'projects'}[tab]
  const embedded=document.getElementById('data-'+key)
@@ -119,6 +141,7 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return
  if(b.dataset.tab){if(location.hash==='#'+b.dataset.tab)start();else location.hash=b.dataset.tab;return}
  if(!db)return
+ if(b.id==='jump')return $('.records').scrollIntoView({block:'start'})
  if(b.dataset.row!=null)return detail(filtered[+b.dataset.row])
  if(b.dataset.h!=null)idx=+b.dataset.h
  else if(b.dataset.kind){$('#kind').value=b.dataset.kind;page=0}
@@ -126,6 +149,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='clear'){$('#q').value=$('#kind').value=$('#market').value='';page=0}
  else return
  render()
+ if(b.id==='prev'||b.id==='next')$('.records').scrollIntoView?.({block:'start'})
 })
 $('#q').oninput=$('#kind').onchange=$('#market').onchange=()=>{page=0;render()}
 $('#csv').onclick=()=>{

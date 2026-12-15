@@ -8,12 +8,22 @@ nav{margin:18px 0}nav button{flex:1;text-align:left;padding:14px 18px;font-size:
 .card,.hero{border-radius:13px;background:white;padding:22px 25px;border:1px solid var(--line);margin:16px 0;overflow:hidden}.hero{background:#193452;color:white}.hero p,.hero small{color:#d3e0f3}.hero b{font:600 28px Consolas,monospace;display:block;margin:6px 0}.tray{gap:20px;border-top:1px solid #406081;padding-top:13px}.tray>div{flex:1;min-width:180px}.between{justify-content:space-between}.switch{gap:5px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}td,th{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--sub);font-weight:500;font-size:13px}tr:last-child td{border-bottom:none}tbody tr:hover{background:#f2f6fd}.wrap{white-space:normal;min-width:220px;max-width:380px;font-size:13px;overflow-wrap:anywhere}td button{padding:3px 9px}td small{display:block}.up{color:#057167}.down{color:#a84420}.note{padding:13px 16px;background:#e3edf9;border-left:3px solid #2852c6;color:#304d72;margin:14px 0}.track{height:16px;background:linear-gradient(to right,#edf2f9 49.8%,#87a1be 49.8% 50.2%,#edf2f9 50.2%);position:relative}.track i{position:absolute;background:#007d71;height:100%}.track i.loss{background:#c4663d}.plot{display:grid;grid-template-columns:88px 1fr 88px;align-items:center;gap:10px;margin:16px 0}.plot b{text-align:right;font:600 16px Consolas,monospace}.section{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}details{margin:10px 0}summary{cursor:pointer;color:#234bc4}footer{padding:13px 0 30px}.badge{color:#a84420;background:#fff0df;padding:4px 8px;font-size:12px;border-radius:6px}.status{font-size:13px;color:var(--sub)}
 @media(max-width:720px){h1{font-size:24px}h2{font-size:19px}.hero,.card{padding:15px}.tray{gap:8px}.tray>div{min-width:110px}.hero b{font-size:21px}nav{gap:5px}nav button{padding:10px 7px;font-size:13px;white-space:nowrap;text-align:center}nav button span{font-size:11px}td,th{padding:8px 6px;font-size:13px}.plot{grid-template-columns:60px 1fr 72px;gap:7px}.plot b{font-size:14px}.switch button{padding:6px 9px}header span{display:none}}
 </style>
-<header><div><b>异动手记</b><span>/ US ALTERNATIVE DATA</span><a href="index.html">← 返回观察台</a></div></header>
-<main><div class="between"><h1>美股另类数据</h1><a href="compute.html">AI 算力产业链 →</a></div><p>按数据与公司经营的关联程度排列。每个假设都附有下一步核查方法。</p>
-<nav><button data-mode="fed"><span>01 / FEDERAL</span>联邦合同</button><button data-mode="med"><span>02 / MEDTECH</span>器械准入</button><button data-mode="air"><span>03 / TRAVEL</span>航空客流</button></nav>
-<div class="between"><div id="status" class="status"></div><button id="csv" disabled>导出当前数据</button></div><div id="content">读取美国市场快照…</div>
+<link rel="stylesheet" href="ledger.css">
+<body class="page-us"><header><div class="mast"><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 29V20M13 29V14M22 29V19M31 29V11" stroke="#7cd9cd" stroke-width="4"/><path d="M2 14L13 6L22 11L31 4" fill="none" stroke="white" stroke-width="2.5"/><circle cx="31" cy="4" r="3" fill="#ffca71"/></svg>异动手记</a><div class="sections" role="navigation" aria-label="主导航"><a href="index.html">观察台</a><a href="research.html">信号验证</a><a href="us.html" aria-current="page">美股数据</a><a href="compute.html">AI 算力</a></div></div></header>
+<main><h1>美股另类数据</h1><p>按数据与公司经营的关联程度排列。每个假设都附有下一步核查方法。</p>
+<nav><button data-mode="fed">联邦合同</button><button data-mode="med">器械准入</button><button data-mode="air">航空客流</button></nav>
+<div class="between"><div id="status" class="status"></div><button id="csv" disabled>导出 CSV</button></div><div id="content">读取美国市场快照…</div>
 <footer>时间戳为北京时间，统计区间采用各来源的业务日期。原始记录可能延后披露或修订。美股模块尚未做超额收益回测，不提供交易指令。<br><a href="us.json">当前快照</a>　<a href="https://github.com/yisun1994/signal-ledger/commits/gh-pages/us.json">版本历史</a>　<a href="research.html">其他市场的信号验证</a></footer></main>
 <script>
+function labelTables(root){
+ for(const table of root.querySelectorAll('table')){
+  const head=Array.from(table.querySelectorAll('thead th'),x=>x.textContent)
+  table.classList.add('fields')
+  for(const row of table.querySelectorAll('tbody tr')){
+   Array.from(row.cells).forEach((cell,i)=>cell.dataset.label=head[i]||'')
+  }
+ }
+}
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const pct=(a,b)=>b>0?(a/b-1)*100:null,p=n=>n==null?'基数不足':(n>0?'+':'')+n.toFixed(1)+'%',money=n=>(n/1e8).toFixed(2),int=n=>n.toLocaleString('en-US'),periods=v=>v.periods.map(w=>w.join(' 至 ')).join('　对比　')
 const samples=['PLTR','MMS','TYL'],label={PLTR:'Palantir',MMS:'Maximus',TYL:'Tyler Technologies',BSX:'Boston Scientific',ISRG:'Intuitive Surgical',SYK:'Stryker',ABT:'Abbott',DXCM:'Dexcom',MDT:'Medtronic',RMD:'ResMed',PODD:'Insulet'}
@@ -35,7 +45,7 @@ function federal(){
  exportRows=[['代码','起始','结束','收款主体','机构','合同ID','净承诺美元'],...list.flatMap(v=>v.stats.flatMap((s,i)=>s.awards.map(t=>[v.symbol,...v.periods[i],t.name,t.agency,t.id,t.net/100])))]
  return hero(chosen+' · '+label[chosen],periods(d),[kpi('窗口净承诺 · 百万美元',money(a.net)),kpi('同比变化',p(pct(a.net,b.net))),kpi('两期各去最大合同后',p(pct(a.remaining,b.remaining))),kpi('有正净额的机构数',b.agencies+' → '+a.agencies)])+
  card('<div class="between"><h2>增长有多依赖大单？</h2><div class="switch"><button data-ex="0" class="'+(!ex?'on':'')+'">全部样本</button><button data-ex="1" class="'+(ex?'on':'')+'">剔除各期最大合同</button></div></div>'+plot(list.map(v=>[v.symbol,pct(v.stats[0][key],v.stats[1][key])]))+
- table(['点击公司','本期 · 百万美元','上年同期','同比','正净额合同数¹','上次成功'],list.map(v=>{const [s,t]=v.stats;return '<tr><td>'+btn(v.symbol,chosen)+'</td><td>'+money(s[key])+'</td><td>'+money(t[key])+'</td>'+cell(pct(s[key],t[key]))+'<td>'+t.positive+' → '+s.positive+'</td><td>'+status(v)+'</td></tr>'}))+
+ table(['公司','本期 · 百万美元','上年同期','同比','正净额合同数¹','上次成功'],list.map(v=>{const [s,t]=v.stats;return '<tr><td>'+btn(v.symbol,chosen)+'</td><td>'+money(s[key])+'</td><td>'+money(t[key])+'</td>'+cell(pct(s[key],t[key]))+'<td>'+t.positive+' → '+s.positive+'</td><td>'+status(v)+'</td></tr>'}))+
  '<small>¹ 合同数使用未剔除口径。'+samples.filter(k=>!g[k]?.stats).map(k=>k+' 暂缺。').join('')+'各公司独立更新，点击代码查看所属窗口。</small>')+
  card('<h2>'+chosen+' · 核对资金来源</h2><p>在窗口内按合同 ID 合并正负变更，以净额排序。点合同号可核对历次变更。原站合同总额覆盖的时间更长。</p>'+
  table(['合同号','授予机构','净额 · 百万美元'],a.awards.slice(0,6).map(t=>'<tr><td><a target="_blank" rel="noopener" href="https://www.usaspending.gov/award/'+encodeURIComponent(t.id)+'/">'+esc(t.id.split('_')[2])+'</a></td><td class="wrap">'+esc(t.agency)+'</td><td>'+money(t.net)+'</td></tr>'))+
@@ -62,9 +72,10 @@ function show(){
  if(!db)return
  mode=location.hash.slice(1);if(!['med','air'].includes(mode))mode='fed'
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode))
- $('#status').innerHTML='最近运行 '+esc(db.at)+' · 数据按来源独立更新'+(Object.values(g).some(x=>x.failed)?' <span class="badge">部分数据使用上次快照</span>':'')
+ $('#status').innerHTML='更新于 '+esc(db.at)+' · 各来源独立更新'+(Object.values(g).some(x=>x.failed)?' <span class="badge">部分数据使用上次快照</span>':'')
  exportRows=[]
  $('#content').innerHTML=({fed:federal,med:medical,air:travel})[mode]()
+ labelTables($('#content'))
  $('#csv').disabled=!exportRows.length
 }
 document.onclick=e=>{

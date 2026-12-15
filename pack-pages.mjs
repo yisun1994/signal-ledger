@@ -4,8 +4,10 @@ import assert from 'node:assert/strict'
 // Publish each page and its observations together. Keep JSON files for exports and refresh.
 const pages={index:['feed'],research:['tracking','replay-scored','projects'],us:['us'],compute:['compute']}
 const output=process.argv[2]||'public'
+const css=readFileSync('ledger.css','utf8')
 for(const [name,keys] of Object.entries(pages)){
- const html=readFileSync(name+'.html','utf8')
+ const html=readFileSync(name+'.html','utf8').replace('<link rel="stylesheet" href="ledger.css">',()=>'<style>'+css+'</style>')
+ assert.ok(html.includes(css))
  assert.equal(html.split('<script>').length,2)
  const data=keys.map(key=>{
   const v=JSON.parse(readFileSync(output+'/'+key+'.json','utf8').replace(/^\uFEFF/,''))

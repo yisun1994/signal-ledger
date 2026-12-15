@@ -8,13 +8,23 @@ nav{margin:18px 0}nav button{flex:1;text-align:left;padding:14px 18px;font-size:
 .card,.hero{border-radius:13px;background:white;padding:22px 25px;border:1px solid var(--line);margin:16px 0;overflow:hidden}.hero{background:#193452;color:white}.hero p,.hero small{color:#d3e0f3}.hero b{font:600 28px Consolas,monospace;display:block;margin:6px 0}.tray{gap:20px;border-top:1px solid #406081;padding-top:13px}.tray>div{flex:1;min-width:180px}.between{justify-content:space-between}.switch{gap:5px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}td,th{padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}th{color:var(--sub);font-weight:500;font-size:13px}tr:last-child td{border-bottom:none}tbody tr:hover{background:#f2f6fd}.wrap{white-space:normal;min-width:220px;max-width:380px;font-size:13px;overflow-wrap:anywhere}td button{padding:3px 9px}td small{display:block}.up{color:#057167}.down{color:#a84420}.note{padding:13px 16px;background:#e3edf9;border-left:3px solid #2852c6;color:#304d72;margin:14px 0}.track{height:16px;background:linear-gradient(to right,#edf2f9 49.8%,#87a1be 49.8% 50.2%,#edf2f9 50.2%);position:relative}.track i{position:absolute;background:#007d71;height:100%}.track i.loss{background:#c4663d}.plot{display:grid;grid-template-columns:88px 1fr 88px;align-items:center;gap:10px;margin:16px 0}.plot b{text-align:right;font:600 16px Consolas,monospace}.section{margin-top:13px;padding-top:12px;border-top:1px solid var(--line)}details{margin:10px 0}summary{cursor:pointer;color:#234bc4}footer{padding:13px 0 30px}.badge{color:#a84420;background:#fff0df;padding:4px 8px;font-size:12px;border-radius:6px}.status{font-size:13px;color:var(--sub)}
 @media(max-width:720px){h1{font-size:24px}h2{font-size:19px}.hero,.card{padding:15px}.tray{gap:8px}.tray>div{min-width:110px}.hero b{font-size:21px}nav{gap:5px}nav button{padding:10px 7px;font-size:13px;white-space:nowrap;text-align:center}nav button span{font-size:11px}td,th{padding:8px 6px;font-size:13px}.plot{grid-template-columns:60px 1fr 72px;gap:7px}.plot b{font-size:14px}.switch button{padding:6px 9px}header span{display:none}}
 .hero a{color:#bde4ff}td small{font-size:12px}.mini{display:flex;align-items:center;gap:7px;min-width:125px}.rail{display:flex;width:84px;height:7px;background:#dce7ef;border-radius:2px;overflow:hidden}.rail i{background:#167c78}.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two section{margin:0}.intro{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}.intro a{margin-top:18px}.plot{grid-template-columns:85px 1fr 105px}.legend{display:flex;gap:14px;flex-wrap:wrap}.legend span:before{content:"";display:inline-block;width:10px;height:10px;background:#234bc4;margin-right:6px}.legend span+span:before{background:#92b5e7}.capbars{display:flex;align-items:end;gap:10px;height:158px}.capbars>div{flex:1;display:flex;align-items:end;justify-content:center;height:100%;gap:3px}.capbars i{display:block;background:#234bc4;width:30%;max-width:42px}.capbars i:first-child{background:#92b5e7}.caplabel{display:flex;gap:10px;border-top:1px solid #dce5ef;padding-top:6px}.caplabel span{flex:1;text-align:center;font-size:13px}details+details{border-top:1px solid #edf1fa;padding-top:7px}td,th{font-size:14px}nav{display:grid;grid-template-columns:repeat(4,1fr)}@media(max-width:720px){nav{grid-template-columns:repeat(2,1fr)}.two{display:block}.two section{margin:12px 0}.intro a{margin:4px 0}.capbars{height:115px}.plot{grid-template-columns:58px 1fr 84px}.plot b{font-size:13px}.tray>div{min-width:44%}td,th{font-size:13px}}</style>
-<header><div><b>异动手记</b><span>/ COMPUTE WATCH</span><a href="index.html">← 返回观察台</a></div></header>
-<main><div class="intro"><h1>AI 算力产业链</h1><a href="us.html">更多美股数据 →</a></div>
+<link rel="stylesheet" href="ledger.css">
+<body class="page-compute"><header><div class="mast"><a class="brand" href="index.html"><svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path d="M4 29V20M13 29V14M22 29V19M31 29V11" stroke="#7cd9cd" stroke-width="4"/><path d="M2 14L13 6L22 11L31 4" fill="none" stroke="white" stroke-width="2.5"/><circle cx="31" cy="4" r="3" fill="#ffca71"/></svg>异动手记</a><div class="sections" role="navigation" aria-label="主导航"><a href="index.html">观察台</a><a href="research.html">信号验证</a><a href="us.html">美股数据</a><a href="compute.html" aria-current="page">AI 算力</a></div></div></header>
+<main><h1>AI 算力产业链</h1>
 <p>从设备商备货、云厂商支出、GPU 租赁到机房交付，分开看需求与供给。</p>
-<nav><button data-mode="stocks"><span>01 / SUPPLIERS</span>设备商库存</button><button data-mode="capex"><span>02 / CAPEX</span>云厂商支出</button><button data-mode="gpu"><span>03 / GPU</span>租金与分配</button><button data-mode="power"><span>04 / BUILDOUT</span>电力与建设</button></nav>
-<div class="between"><div id="status" class="status"></div><button id="csv" disabled>导出当前数据</button></div><div id="content">读取快照…</div>
+<nav><button data-mode="stocks">设备商库存</button><button data-mode="capex">云厂商支出</button><button data-mode="gpu">租金与分配</button><button data-mode="power">电力与建设</button></nav>
+<div class="between"><div id="status" class="status"></div><button id="csv" disabled>导出 CSV</button></div><div id="content">读取快照…</div>
 <footer>采集时间为北京时间，报告期按各公司披露。企业数据涉及非 AI 业务，指标未经收益回测。<br><a href="compute.json">原始快照</a>　<a href="https://github.com/yisun1994/signal-ledger/commits/gh-pages/compute.json">版本历史</a>　<a href="https://github.com/yisun1994/signal-ledger/actions/workflows/refresh.yml">更新记录</a></footer></main>
 <script>
+function labelTables(root){
+ for(const table of root.querySelectorAll('table')){
+  const head=Array.from(table.querySelectorAll('thead th'),x=>x.textContent)
+  table.classList.add('fields')
+  for(const row of table.querySelectorAll('tbody tr')){
+   Array.from(row.cells).forEach((cell,i)=>cell.dataset.label=head[i]||'')
+  }
+ }
+}
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const pct=(a,b)=>b>0?(a/b-1)*100:null,p=n=>n==null?'基数不足':(n>0?'+':'')+n.toFixed(1)+'%',money=n=>(n/1e8).toFixed(2),int=n=>n.toLocaleString('en-US'),periods=v=>v.periods.map(w=>w.join(' 至 ')).join('　对比　')
 const card=s=>'<section class="card">'+s+'</section>'
@@ -105,8 +115,11 @@ function show(){
  if(!['stocks','capex','gpu','power'].includes(mode))mode='stocks'
  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.mode===mode))
  const failures=Object.entries(g).filter(([k,v])=>v.failed)
- $('#status').textContent='运行 '+db.at+' · 已积累 '+db.history.length+' 天快照'+(failures.length?' · 异常来源 '+failures.map(([k])=>k==='spot'?'Nebius 现货':k).join('、'):'')
+ const names={spot:'Nebius 现货',vertiv:'VRT',eaton:'ETN',proc:'NVDA',build:'建设记录',akgpu:'Akash',nebjob:'Nebius 招聘',crjob:'CoreWeave 招聘'}
+ const alerts=failures.map(([k,x])=>(names[k]||x.ticker||k.toUpperCase())+'（'+(x.at?'沿用旧值':'暂无数据')+'）')
+ $('#status').innerHTML='更新于 '+esc(db.at)+' · 已记录 '+db.history.length+' 天'+(alerts.length?'<details><summary>'+alerts.length+' 个来源未更新</summary>'+esc(alerts.join('、'))+'</details>':'')
  $('#content').innerHTML=({stocks,capex,gpu,power})[mode]()+'<p class="small">7 天前使用同一自然日最后可用快照。缺数据时显示横线。最新运行时间不等于各来源的披露时间。</p>'
+ labelTables($('#content'))
  $('#csv').disabled=!exportRows.length
 }
 document.onclick=e=>{const b=e.target.closest('button');if(b?.dataset.mode)location.hash=b.dataset.mode;if(b?.dataset.key){if(mode==='stocks')chosen=b.dataset.key;else buyer=b.dataset.key;show()}}
