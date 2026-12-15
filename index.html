@@ -116,9 +116,14 @@ async function loadData(first=false){
  if($('#refresh').disabled)return
  $('#refresh').disabled=true
  try{
- const r=await fetch('./feed.json',{cache:'no-store',signal:AbortSignal.timeout(22000)})
+ let f
+ const embedded=first&&document.getElementById('data-feed')
+ if(embedded)try{f=JSON.parse(embedded.textContent)}catch{}
+ if(f?.schema!==1||!f.rows?.length){
+ const r=await fetch('./feed.json',{cache:'no-store',signal:window.AbortSignal?.timeout?.(22000)})
  if(!r.ok)throw Error()
- const f=await r.json()
+ f=await r.json()
+ }
  if(f.schema!==1||!f.rows.length)throw Error()
  const same=feed&&f.at===feed.at
  feed=f

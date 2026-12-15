@@ -41,9 +41,10 @@ jobs:
         run: node compute.mjs
       - name: Prepare and verify the site
         run: |
-          cp compute.html us.html research.html replay-scored.json index.html README.md firms.json.gz public/
+          cp replay-scored.json README.md firms.json.gz public/
           if test -f archive.html; then cp archive.html public/; fi
           if test -f verify.mjs; then node verify.mjs; fi
+          node pack-pages.mjs
           node -e "for (const [id,v] of Object.entries(require('./public/feed.json').sources)) if(!v.ok || v.failed) console.log('::warning::'+id+' failed or partially available')"
       - name: Store versioned snapshots
         working-directory: public

@@ -83,16 +83,36 @@ async function start(){
  $('#top').innerHTML=tab==='projects'?'<h1>环评项目观察</h1><p>跟踪生态环境部公示区的项目进度，只覆盖部级公开样本。受理和拟审批不代表获批、开工或上市公司订单。同项目不同阶段分别保留。</p>':tab==='history'?'<h1>历史公告回放</h1>':'<h1>上线后的信号表现</h1>'
  $('#summary').innerHTML='';$('#result').textContent='加载中…';$('#csv').disabled=true;$('#q').value=''
  $('#market').hidden=tab==='projects'
+ const key={live:'tracking',history:'replay-scored',projects:'projects'}[tab]
+ const embedded=document.getElementById('data-'+key)
+ let reason='快照格式异常'
  try{
- let url={live:'tracking.json',history:'replay-scored.json',projects:'projects.json'}[tab]
- let res=await fetch(url,{cache:'no-store'});if(!res.ok)throw Error()
- let d=await res.json();if(ticket!==token)return
+ let d
+ if(embedded){
+  try{d=JSON.parse(embedded.textContent)}catch{}
+ }
+ if(!Array.isArray(d?.rows)){
+  reason='快照下载失败'
+  const res=await fetch(key+'.json',{cache:'no-store'})
+  if(!res.ok){reason+='（HTTP '+res.status+'）';throw Error(reason)}
+  reason='快照格式异常'
+  d=await res.json()
+ }
+ if(ticket!==token)return
+ if(!Array.isArray(d?.rows))throw Error(reason)
+ reason='快照已读取，表格显示失败'
  db=d
  $('#kind').innerHTML=options('全部类型',[...new Set(db.rows.map(x=>x.stage||x.tag))])
  $('#market').innerHTML=options('全部来源',[...new Set(db.rows.map(x=>mk[x.src]).filter(Boolean))])
  if(code&&/^\d{4,6}$/.test(code))$('#q').value=code
  render()
- }catch{if(ticket===token)$('#result').textContent='无法取得快照，请刷新重试。'}
+ }catch(error){
+  if(ticket!==token)return
+  console.error(key,reason,error)
+  db=null;filtered=[];$('#csv').disabled=true;$('#summary').textContent=''
+  $('#result').innerHTML='<div class="audit">'+esc(reason)+'。 <button id="retry">重新读取</button>　<a href="'+key+'.json">查看原始数据</a></div>'
+  $('#retry').onclick=start
+ }
 }
 $('#close').onclick=()=>$('dialog').close()
 document.addEventListener('click',e=>{

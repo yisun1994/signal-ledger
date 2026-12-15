@@ -115,5 +115,16 @@ $('#csv').onclick=()=>{
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+exportRows.map(r=>r.map(cell).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='compute-'+mode+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
 onhashchange=show
-fetch('compute.json',{cache:'no-store'}).then(r=>r.json()).then(v=>{db=v;g=v.groups;show()}).catch(()=>{$('#content').textContent='暂时无法读取快照，请稍后刷新。'})
+async function loadSnapshot(){
+ const embedded=document.getElementById('data-compute')
+ let v
+ if(embedded)try{v=JSON.parse(embedded.textContent)}catch{}
+ if(!v?.groups){
+  const res=await fetch('compute.json',{cache:'no-store'})
+  if(!res.ok)throw Error('HTTP '+res.status)
+  v=await res.json()
+ }
+ db=v;g=v.groups;show()
+}
+loadSnapshot().catch(error=>{console.error(error);$('#content').innerHTML='<p>暂时无法显示快照。 <button onclick="location.reload()">重新加载</button>　<a href="compute.json">原始数据</a></p>'})
 </script></html>
